@@ -1,17 +1,28 @@
-/* Μνημόνιο Τσέπης — Service Worker
-   Στρατηγική: network-first για πλοήγηση (φρέσκο περιεχόμενο όταν υπάρχει δίκτυο,
-   cache όταν offline), cache-first για στατικά αρχεία.
-   Μόνο caches "mnim-*" διαχειρίζεται — προστασία των sibling apps στο ίδιο origin. */
+/* Μνημόνιο Τσέπης — Service Worker (mnim-v2)
+   network-first για πλοήγηση, cache-first για στατικά.
+   Μόνο caches "mnim-*" διαχειρίζεται — προστασία sibling apps στο ίδιο origin.
+   v2: precache των εξωτερικών data/*.js ώστε να δουλεύει offline. */
 
-const CACHE_VERSION = "mnim-v1";
+const CACHE_VERSION = "mnim-v2";
 
-/* Απαραίτητος πυρήνας — πρέπει να επιτύχει */
 const CORE = [
   "./",
   "./index.html"
 ];
 
-/* Προαιρετικά — αν λείπουν, η εγκατάσταση ΔΕΝ αποτυγχάνει */
+const DATA = [
+  "./data/core.js",
+  "./data/legal.js",
+  "./data/domains/episodes.js",
+  "./data/domains/noise.js",
+  "./data/domains/dv.js",
+  "./data/domains/animals.js",
+  "./data/domains/shops.js",
+  "./data/domains/minors.js",
+  "./data/domains/kok.js",
+  "./data/domains/planning.js"
+];
+
 const OPTIONAL = [
   "./manifest.json",
   "./favicon.svg",
@@ -22,14 +33,13 @@ const OPTIONAL = [
   "./icons/maskable-512.png",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png"
-  /* Τα data/*.js προστίθενται εδώ κατά την εξαγωγή, με bump του CACHE_VERSION */
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
     await cache.addAll(CORE);
-    await Promise.all(OPTIONAL.map((u) => cache.add(u).catch(() => {})));
+    await Promise.all([...DATA, ...OPTIONAL].map((u) => cache.add(u).catch(() => {})));
     await self.skipWaiting();
   })());
 });
@@ -53,7 +63,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  /* Πλοήγηση: network-first, fallback στην cached εφαρμογή */
   if (req.mode === "navigate") {
     event.respondWith((async () => {
       try {
@@ -71,7 +80,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* Στατικά: cache-first, μετά network και αποθήκευση */
   event.respondWith((async () => {
     const cached = await caches.match(req);
     if (cached) return cached;
