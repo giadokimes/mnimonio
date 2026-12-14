@@ -1,9 +1,9 @@
-/* Μνημόνιο Τσέπης — Service Worker (mnim-v2)
+/* Μνημόνιο Τσέπης — Service Worker (mnim-v3)
    network-first για πλοήγηση, cache-first για στατικά.
    Μόνο caches "mnim-*" διαχειρίζεται — προστασία sibling apps στο ίδιο origin.
    v2: precache των εξωτερικών data/*.js ώστε να δουλεύει offline. */
 
-const CACHE_VERSION = "mnim-v2";
+const CACHE_VERSION = "mnim-v3";
 
 const CORE = [
   "./",
