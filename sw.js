@@ -1,14 +1,11 @@
-/* Μνημόνιο Τσέπης — Service Worker (mnim-v3)
-   network-first για πλοήγηση, cache-first για στατικά.
-   Μόνο caches "mnim-*" διαχειρίζεται — προστασία sibling apps στο ίδιο origin.
-   v2: precache των εξωτερικών data/*.js ώστε να δουλεύει offline. */
+/* Μνημόνιο Τσέπης — Service Worker (mnim-v10)
+   v10: κατηγορία Ζώα — κωδικοποιημένο ν.4830/2021 έως ν.5270/2026,
+        Εγκ. ΥΠΕΣ 23/67430/23.12.2025, 80 κάρτες.
+   Διαχειρίζεται ΜΟΝΟ caches "mnim-*" — προστασία sibling apps στο ίδιο origin. */
 
-const CACHE_VERSION = "mnim-v3";
+const CACHE_VERSION = "mnim-v10";
 
-const CORE = [
-  "./",
-  "./index.html"
-];
+const CORE = ["./", "./index.html"];
 
 const DATA = [
   "./data/core.js",
@@ -48,9 +45,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(
-      keys
-        .filter((k) => k.indexOf("mnim-") === 0 && k !== CACHE_VERSION)
-        .map((k) => caches.delete(k))
+      keys.filter((k) => k.indexOf("mnim-") === 0 && k !== CACHE_VERSION).map((k) => caches.delete(k))
     );
     await self.clients.claim();
   })());
@@ -59,7 +54,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
@@ -71,10 +65,7 @@ self.addEventListener("fetch", (event) => {
         cache.put("./index.html", fresh.clone());
         return fresh;
       } catch (e) {
-        const cached =
-          (await caches.match("./index.html")) ||
-          (await caches.match("./"));
-        return cached || Response.error();
+        return (await caches.match("./index.html")) || (await caches.match("./")) || Response.error();
       }
     })());
     return;
