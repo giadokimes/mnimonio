@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Μνημόνιο Τσέπης — Παραγωγή legal.js και episodes.js</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--txt:#e2e8f0;--dim:#94a3b8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--acc:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5}
+header{padding:16px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:18px}
+h2{font-size:15px;margin:0 0 8px}
+.sub{color:var(--dim);font-size:12px;margin-top:6px}
+main{padding:16px;max-width:820px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+button{width:100%;padding:14px;font-size:15px;font-weight:600;border:0;border-radius:8px;background:var(--acc);color:#04222f;margin-top:8px}
+button.sec{background:#334155;color:var(--txt)}
+button:disabled{opacity:.4}
+input[type=file]{width:100%;padding:12px;background:#0b1220;border:1px dashed var(--line);border-radius:8px;color:var(--dim);font-size:13px}
+textarea{width:100%;min-height:150px;background:#0b1220;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:11px;margin-top:8px}
+.log{font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px}
+.hide{display:none}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Μνημόνιο Τσέπης — Παραγωγή αρχείων</h1>
+  <div class="sub">Τρέχει τοπικά. Καμία αποστολή. Κανένα εξωτερικό script. Δεν αγγίζει ό,τι δεν είναι επαληθευμένο.</div>
+</header>
+<main>
+
+  <div class="card">
+    <h2>Α — legal.js</h2>
+    <div class="sub">Ενημερώνει ΠΚ 333, 361, 372, 380 και τον τίτλο του ΠΚ 114. Όλα τα άλλα μένουν ως έχουν.</div>
+    <input type="file" id="fLegal" accept=".js,.txt,text/javascript,text/plain">
+    <div id="iLegal" class="sub"></div>
+    <button id="bLegal" disabled>Παραγωγή νέου legal.js</button>
+    <div id="lLegal" class="log hide"></div>
+    <div id="oLegal" class="hide">
+      <button id="dLegal">Λήψη legal.js</button>
+      <button id="cLegal" class="sec">Αντιγραφή</button>
+      <textarea id="tLegal" readonly></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Β — episodes.js</h2>
+    <div class="sub">Ενημερώνει μόνο τα πεδία legal/warns/key στις κάρτες ep-06, ep-07, ep-15, ep-17, ep-32. IDs, phases, bridges, see, τίτλοι και όλες οι άλλες κάρτες μένουν ανέπαφα.</div>
+    <input type="file" id="fEps" accept=".js,.txt,text/javascript,text/plain">
+    <div id="iEps" class="sub"></div>
+    <button id="bEps" disabled>Παραγωγή νέου episodes.js</button>
+    <div id="lEps" class="log hide"></div>
+    <div id="oEps" class="hide">
+      <button id="dEps">Λήψη episodes.js</button>
+      <button id="cEps" class="sec">Αντιγραφή</button>
+      <textarea id="tEps" readonly></textarea>
+    </div>
+  </div>
+
+</main>
+<script>
+(function(){
+"use strict";
+
+var D="2026-12-16";
+
+var LEGAL_PATCHES=[
+{ id:"pk-333", law:"Ποινικός Κώδικας", art:"Άρθρο 333", title:"Απειλή — και επίμονη καταδίωξη (stalking)",
+  plain:"ΠΑΡ.1 εδ.α: απειλή με βία ή άλλη παράνομη πράξη ή παράλειψη που προκαλεί τρόμο ή ανησυχία — φυλάκιση έως 1 έτος ή χρηματική. ΠΑΡ.1 εδ.β: συνεχής συμπεριφορά ή επίμονη καταδίωξη/παρακολούθηση παρά την εκφρασμένη αντίθετη βούληση — έως 2 έτη. ΠΑΡ.1Α: παρακολούθηση με χρήση τεχνολογίας πληροφοριών και επικοινωνιών — έως 2 έτη. ΠΑΡ.2: σε βάρος ανηλίκου ή προσώπου που δεν μπορεί να υπερασπίσει τον εαυτό του — έως 3 έτη. ΠΑΡ.3: ΑΠΑΙΤΕΙΤΑΙ ΕΓΚΛΗΣΗ για τις παρ.1 και 1Α. Η τρίμηνη προθεσμία έγκλησης ΔΕΝ έχει επαληθευτεί (ΠΚ 114 εκκρεμεί).",
+  verbatim:"1. Όποιος προκαλεί σε άλλον τρόμο ή ανησυχία, απειλώντας αυτόν με βία ή άλλη παράνομη πράξη ή παράλειψη, τιμωρείται με φυλάκιση έως ένα (1) έτος ή χρηματική ποινή. Όποιος προκαλεί σε άλλον τρόμο ή ανησυχία με συνεχή συμπεριφορά του πρώτου εδαφίου ή με την επίμονη καταδίωξη ή παρακολούθηση των κινήσεων και των δραστηριοτήτων του, όπως ιδίως με επανειλημμένες επισκέψεις στο οικογενειακό, κοινωνικό ή εργασιακό περιβάλλον αυτού, παρά την εκφρασμένη αντίθετη βούλησή του τιμωρείται με ποινή φυλάκισης έως δύο (2) έτη.\n1Α. Όποιος θέτει άλλον υπό παρακολούθηση, συνεχή ή κατ’ επανάληψη, με τη χρήση της τεχνολογίας των πληροφοριών και επικοινωνιών, με σκοπό την ιχνηλάτηση ή την επιτήρηση των κινήσεων και των δραστηριοτήτων του, προκαλώντας σε αυτόν τρόμο ή ανησυχία, τιμωρείται με ποινή φυλάκισης έως δύο (2) έτη.\n2. Με την επιφύλαξη διατάξεων ειδικών ποινικών νόμων, αν οι πράξεις των παρ. 1 και 1Α τελούνται σε βάρος ανηλίκου ή προσώπου που δεν μπορεί να υπερασπίσει τον εαυτό του επιβάλλεται φυλάκιση έως τρία (3) έτη.\n3. Για την ποινική δίωξη των πράξεων των παρ. 1 και 1Α απαιτείται έγκληση.",
+  hl:["τιμωρείται με φυλάκιση έως ένα (1) έτος ή χρηματική ποινή","παρά την εκφρασμένη αντίθετη βούλησή του","με τη χρήση της τεχνολογίας των πληροφοριών και επικοινωνιών","αν οι πράξεις των παρ. 1 και 1Α τελούνται σε βάρος ανηλίκου","απαιτείται έγκληση"],
+  pending:false,
+  source:"ΠΚ άρθρο 333 όπως ισχύει με ν.5172/2025 (ΦΕΚ Α 10/29.1.2025, άρθρο 7), ισχύς από 29.1.2025. Διαβάστηκε ολόκληρο 16.12.2026. Δεν διασταυρώθηκε με ΦΕΚ.",
+  url:"https://deep-law.io/nomothesia-poinikos-kodikas/arthro-333",
+  titleVerified:D, verified:D, status:"verified" },
+
+{ id:"pk-361", law:"Ποινικός Κώδικας", art:"Άρθρο 361", title:"Εξύβριση",
+  plain:"Προσβολή της τιμής άλλου με λόγο, έργο ή άλλο τρόπο, με σκοπό προσβολής, εκτός συκοφαντικής δυσφήμησης (363): έως 6 μήνες ή χρηματική. Δημόσια ή μέσω διαδικτύου: έως 1 έτος ή χρηματική. Αν ανάγεται σε σχέσεις ιδιωτικού ή οικογενειακού βίου: έως 2 έτη ή χρηματική. ΠΑΡ.2: η 308 παρ.4 εφαρμόζεται στο πρώτο εδάφιο της παρ.1 — δες την κάρτα ΠΚ 308. Ο τρόπος δίωξης δεν ορίζεται στο ίδιο το 361.",
+  verbatim:"1. Όποιος, εκτός από τις περιπτώσεις της συκοφαντικής δυσφήμησης (άρθρο 363) προσβάλλει την τιμή άλλου με λόγο ή με έργο ή με οποιονδήποτε άλλον τρόπο, έχοντας τέτοιον σκοπό, τιμωρείται με φυλάκιση έως έξι (6) μήνες ή χρηματική ποινή. Αν τελεί την ανωτέρω πράξη δημόσια με οποιονδήποτε τρόπο ή μέσω διαδικτύου, επιβάλλεται φυλάκιση έως ένα (1) έτος ή χρηματική ποινή και αν η προσβολή ανάγεται σε σχέσεις του ιδιωτικού ή του οικογενειακού βίου, επιβάλλεται φυλάκιση έως δύο (2) έτη ή χρηματική ποινή.\n2. Η παρ. 4 του άρθρου 308 εφαρμόζεται και στην περίπτωση του πρώτου εδαφίου της παρ. 1.",
+  hl:["εκτός από τις περιπτώσεις της συκοφαντικής δυσφήμησης","έχοντας τέτοιον σκοπό","δημόσια με οποιονδήποτε τρόπο ή μέσω διαδικτύου","σχέσεις του ιδιωτικού ή του οικογενειακού βίου","Η παρ. 4 του άρθρου 308 εφαρμόζεται"],
+  pending:false,
+  source:"ΠΚ άρθρο 361 όπως ισχύει με ν.5090/2024 (ΦΕΚ Α 30/23.2.2024, άρθρο 53), ισχύς από 1.5.2024. Διαβάστηκε ολόκληρο 16.12.2026. Δεν διασταυρώθηκε με ΦΕΚ.",
+  url:"https://deep-law.io/nomothesia-poinikos-kodikas/arthro-361",
+  titleVerified:D, verified:D, status:"verified" },
+
+{ id:"pk-372", law:"Ποινικός Κώδικας", art:"Άρθρο 372", title:"Κλοπή",
+  plain:"Αφαίρεση ξένου (ολικά ή εν μέρει) κινητού από την κατοχή άλλου με σκοπό παράνομη ιδιοποίηση: φυλάκιση ΚΑΙ χρηματική ποινή. Αν ιδιαίτερα μεγάλης αξίας: φυλάκιση τουλάχιστον 1 έτους ΚΑΙ χρηματική. Κινητό θεωρείται και η ηλεκτρική και κάθε άλλης μορφής ενέργεια. Για ΚΛΟΠΗ ΖΩΟΥ ισχύει πρωτίστως ν.4830/2021 άρθρο 34 παρ.4. Το καθεστώς δίωξης δεν ορίζεται στο 372 — ρυθμίζεται από την 381 ΠΚ, της οποίας η παρ.1 δεν έχει διαβαστεί ολόκληρη.",
+  verbatim:"1. Όποιος αφαιρεί ξένο (ολικά ή εν μέρει) κινητό πράγμα από την κατοχή άλλου με σκοπό να το ιδιοποιηθεί παράνομα, τιμωρείται με φυλάκιση και χρηματική ποινή και αν το αντικείμενο της κλοπής είναι ιδιαίτερα μεγάλης αξίας, με φυλάκιση τουλάχιστον ενός (1) έτους και χρηματική ποινή.\n2. Κινητό πράγμα θεωρείται κατά τον Κώδικα και η ηλεκτρική και κάθε άλλης μορφής ενέργεια.",
+  hl:["με σκοπό να το ιδιοποιηθεί παράνομα","τιμωρείται με φυλάκιση και χρηματική ποινή","ιδιαίτερα μεγάλης αξίας","φυλάκιση τουλάχιστον ενός (1) έτους και χρηματική ποινή","ηλεκτρική και κάθε άλλης μορφής ενέργεια"],
+  pending:false,
+  source:"ΠΚ άρθρο 372 όπως ισχύει με ν.5090/2024 (ΦΕΚ Α 30/23.2.2024, άρθρο 58), ισχύς από 1.5.2024. Επιβεβαιώθηκε και στο κωδικοποιημένο ΠΚ Οκτωβρίου 2026 (ν.5336/2026, ν.5344/2026). Διαβάστηκε ολόκληρο 16.12.2026.",
+  url:"https://deep-law.io/nomothesia-poinikos-kodikas/arthro-372",
+  titleVerified:D, verified:D, status:"verified" },
+
+{ id:"pk-380", law:"Ποινικός Κώδικας", art:"Άρθρο 380", title:"Ληστεία",
+  plain:"ΠΑΡ.1: σωματική βία εναντίον προσώπου ή απειλές ενωμένες με επικείμενο κίνδυνο σώματος ή ζωής, για αφαίρεση ή εξαναγκασμό παράδοσης ξένου κινητού προς παράνομη ιδιοποίηση — κάθειρξη ΚΑΙ χρηματική ποινή (κακούργημα). ΠΑΡ.2: ισόβια κάθειρξη αν επήλθε θάνατος ή βαριά σωματική βλάβη ή αν η πράξη εκτελέστηκε με ιδιαίτερη σκληρότητα εναντίον προσώπου. ΠΑΡ.3: οι ίδιες ποινές και σε όποιον καταλήφθηκε επ αυτοφώρω να κλέβει και μεταχειρίζεται βία ή απειλές για να διατηρήσει το κλοπιμαίο. Η διαδικασία σύλληψης/αυτόφωρου (ΚΠΔ) ΕΚΚΡΕΜΕΙ.",
+  verbatim:"1. Όποιος με σωματική βία εναντίον προσώπου ή με απειλές ενωμένες με επικείμενο κίνδυνο σώματος ή ζωής αφαιρεί από άλλον ξένο (ολικά ή εν μέρει) κινητό πράγμα ή τον εξαναγκάζει να του το παραδώσει για να το ιδιοποιηθεί παράνομα, τιμωρείται με κάθειρξη και χρηματική ποινή.\n2. Αν από την πράξη επήλθε ο θάνατος κάποιου προσώπου ή βαριά σωματική βλάβη ή αν η πράξη εκτελέστηκε με ιδιαίτερη σκληρότητα εναντίον προσώπου, επιβάλλεται ισόβια κάθειρξη.\n3. Οι ποινές των προηγούμενων παραγράφων επιβάλλονται και σε εκείνον που καταλήφθηκε επ’ αυτοφώρω να κλέβει και μεταχειρίζεται σωματική βία εναντίον προσώπου ή απειλές ενωμένες με επικείμενο κίνδυνο σώματος ή ζωής για να διατηρήσει το κλοπιμαίο.",
+  hl:["με απειλές ενωμένες με επικείμενο κίνδυνο σώματος ή ζωής","τιμωρείται με κάθειρξη και χρηματική ποινή","επιβάλλεται ισόβια κάθειρξη","ιδιαίτερη σκληρότητα","για να διατηρήσει το κλοπιμαίο"],
+  pending:false,
+  source:"ΠΚ άρθρο 380 Ληστεία, κωδικοποιημένο κείμενο ΠΟΙΝΙΚΟΣ ΚΩΔΙΚΑΣ Οκτώβριος 2026 (ενημερωμένος με ν.5336/2026 και ν.5344/2026). Διαβάστηκε ολόκληρο 16.12.2026 (παρ.1 έως 3, ακολουθεί Άρθρο 381).",
+  url:"", titleVerified:D, verified:D, status:"verified" },
+
+{ id:"pk-114", onlyIfExists:true,
+  title:"Μη υποβολή έγκλησης ή δήλωση παραίτησης από το δικαίωμα της έγκλησης — Εγκλήματα σε βάρος του Δημοσίου",
+  titleVerified:D }
+];
+
+var EP_PATCHES=[
+{ id:"ep-06", fields:{
+  legal:["pk-333"],
+  warns:[{type:"dont",text:"ΠΚ 333 ΕΠΑΛΗΘΕΥΜΕΝΟ (16.12.2026): παρ.1 εδ.α έως 1 έτος ή χρηματική· παρ.1 εδ.β (επίμονη καταδίωξη/παρακολούθηση) έως 2 έτη· παρ.1Α (παρακολούθηση με ΤΠΕ) έως 2 έτη· παρ.2 σε βάρος ανηλίκου ή προσώπου που δεν μπορεί να υπερασπίσει τον εαυτό του έως 3 έτη. ΠΑΡ.3: ΑΠΑΙΤΕΙΤΑΙ ΕΓΚΛΗΣΗ για τις παρ.1 και 1Α. Η 167 ΠΚ εφαρμόζεται ΜΟΝΟ αν η απειλή βίας επιχειρεί εξαναγκασμό σε πράξη/παράλειψη καθηκόντων ή βιαιοπραγία κατά τη νόμιμη ενέργεια. Το καθεστώς δίωξης της 333 σε βάρος υπαλλήλου ΔΕΝ προκύπτει από το ίδιο το άρθρο — διασταύρωσε με την Υπηρεσία. Η διαδικασία σύλληψης/αυτόφωρου (ΚΠΔ) ΕΚΚΡΕΜΕΙ."}]
+}},
+{ id:"ep-07", fields:{
+  legal:["pk-361"],
+  warns:[{type:"dont",text:"ΠΚ 361 ΕΠΑΛΗΘΕΥΜΕΝΟ (16.12.2026): έως 6 μήνες ή χρηματική· δημόσια ή μέσω διαδικτύου έως 1 έτος ή χρηματική· αν ανάγεται σε σχέσεις ιδιωτικού ή οικογενειακού βίου έως 2 έτη ή χρηματική. ΠΑΡ.2: εφαρμόζεται η 308 παρ.4 στο πρώτο εδάφιο της παρ.1 — δες την επαληθευμένη κάρτα ΠΚ 308 για το καθεστώς δίωξης. Μην συμπληρώνεις αυτεπάγγελτο ή έγκληση από μνήμη. Η διαδικασία σύλληψης/αυτόφωρου (ΚΠΔ) ΕΚΚΡΕΜΕΙ."}]
+}},
+{ id:"ep-15", fields:{
+  legal:["pk-372"],
+  key:{type:"do",text:"ΠΡΩΤΑ: κατέγραψε αντικείμενο/αξία/μάρτυρες. ΠΚ 372: φυλάκιση ΚΑΙ χρηματική· ιδιαίτερα μεγάλης αξίας: τουλάχιστον 1 έτος ΚΑΙ χρηματική."},
+  warns:[{type:"dont",text:"ΠΚ 372 ΕΠΑΛΗΘΕΥΜΕΝΟ (16.12.2026). Το καθεστώς δίωξης ΔΕΝ ορίζεται στο 372 — ρυθμίζεται από τη γενική διάταξη 381 ΠΚ, της οποίας η παρ.1 ΔΕΝ έχει διαβαστεί ολόκληρη: ΜΗΝ υποθέτεις αυτεπάγγελτο ή κατ έγκληση. Για ΚΛΟΠΗ ΖΩΟΥ ισχύει η ειδική διάταξη ν.4830/2021 άρθρο 34 παρ.4 (επαληθευμένη). Η 374 (διακεκριμένη κλοπή) ΕΚΚΡΕΜΕΙ. ΚΠΔ σύλληψης/αυτόφωρου ΕΚΚΡΕΜΕΙ."}]
+}},
+{ id:"ep-17", fields:{
+  legal:["pk-380"],
+  key:{type:"do",text:"ΠΡΩΤΑ: ασφάλεια, ΕΚΑΒ αν χρειάζεται. ΠΚ 380 παρ.1: κάθειρξη ΚΑΙ χρηματική ποινή — ΚΑΚΟΥΡΓΗΜΑ."},
+  warns:[{type:"dont",text:"ΠΚ 380 ΕΠΑΛΗΘΕΥΜΕΝΟ (16.12.2026): παρ.1 σωματική βία ή απειλές ενωμένες με επικείμενο κίνδυνο σώματος ή ζωής — κάθειρξη και χρηματική. ΠΑΡ.2: ΙΣΟΒΙΑ κάθειρξη αν επήλθε θάνατος ή βαριά σωματική βλάβη ή αν η πράξη εκτελέστηκε με ιδιαίτερη σκληρότητα. ΠΑΡ.3: οι ίδιες ποινές και σε όποιον καταλήφθηκε επ αυτοφώρω να κλέβει και μεταχειρίζεται βία ή απειλές για να διατηρήσει το κλοπιμαίο. Η διαδικασία σύλληψης/αυτόφωρου (ΚΠΔ) ΕΚΚΡΕΜΕΙ. Αν χρησιμοποιήθηκε όπλο, ν.2168/1993 ΕΚΚΡΕΜΕΙ (image-only PDF)."}]
+}},
+{ id:"ep-32", fields:{
+  legal:["pk-372"],
+  warns:[{type:"dont",text:"ΠΚ 372 ΕΠΑΛΗΘΕΥΜΕΝΟ (16.12.2026) — απλή κλοπή: φυλάκιση και χρηματική· ιδιαίτερα μεγάλης αξίας: τουλάχιστον 1 έτος και χρηματική. Η 374 (διακεκριμένη κλοπή) ΕΚΚΡΕΜΕΙ — ΜΗ χαρακτηρίζεις διακεκριμένη ή κακούργημα από μνήμη. Το καθεστώς δίωξης ρυθμίζεται από την 381 ΠΚ της οποίας η παρ.1 δεν έχει διαβαστεί ολόκληρη. ΚΠΔ σύλληψης/αυτόφωρου ΕΚΚΡΕΜΕΙ."}]
+}}
+];
+
+var ORDER=["id","law","art","title","cat","plain","verbatim","hl","pending","source","url","titleVerified","verified","status"];
+var S={legal:{src:"",out:"",arr:null},eps:{src:"",out:""}};
+
+function $(x){return document.getElementById(x);}
+
+function skipString(s,i){var q=s.charAt(i);i++;while(i<s.length){if(s.charAt(i)==="\\"){i+=2;continue;}if(s.charAt(i)===q)return i+1;i++;}return i;}
+
+function skipTrivia(s,i){
+  while(i<s.length){
+    var c=s.charAt(i);
+    if(c==="/"&&s.charAt(i+1)==="/"){while(i<s.length&&s.charAt(i)!=="\n")i++;continue;}
+    if(c==="/"&&s.charAt(i+1)==="*"){var e=s.indexOf("*/",i+2);i=(e<0?s.length:e+2);continue;}
+    return i;
+  }
+  return i;
+}
+
+function matchFrom(s,i,open,close){
+  var d=0,j=i;
+  while(j<s.length){
+    j=skipTrivia(s,j); if(j>=s.length)break;
+    var c=s.charAt(j);
+    if(c==='"'||c==="'"||c==="`"){j=skipString(s,j);continue;}
+    if(c===open){d++;j++;continue;}
+    if(c===close){d--;j++;if(d===0)return j;continue;}
+    j++;
+  }
+  return s.length;
+}
+
+function scanObjects(s){
+  var spans=[],stack=[],i=0,n=s.length;
+  while(i<n){
+    i=skipTrivia(s,i); if(i>=n)break;
+    var c=s.charAt(i);
+    if(c==='"'||c==="'"||c==="`"){i=skipString(s,i);continue;}
+    if(c==="{"){stack.push(i);i++;continue;}
+    if(c==="}"){var st=stack.pop();if(st!==undefined)spans.push([st,i]);i++;continue;}
+    i++;
+  }
+  return spans;
+}
+
+function objSpanForId(src,id){
+  var re=new RegExp("id\\s*:\\s*[\"'`]"+id.replace(/-/g,"\\-")+"[\"'`]");
+  var m=re.exec(src); if(!m)return null;
+  var spans=scanObjects(src),best=null;
+  for(var i=0;i<spans.length;i++){
+    var a=spans[i][0],b=spans[i][1];
+    if(a<=m.index&&b>=m.index){ if(!best||(b-a)<(best[1]-best[0]))best=spans[i]; }
+  }
+  return best;
+}
+
+function valueEnd(s,i){
+  var c=s.charAt(i);
+  if(c==="[")return matchFrom(s,i,"[","]");
+  if(c==="{")return matchFrom(s,i,"{","}");
+  if(c==='"'||c==="'"||c==="`")return skipString(s,i);
+  var j=i; while(j<s.length&&",}]".indexOf(s.charAt(j))<0)j++;
+  return j;
+}
+
+function topFields(body){
+  var out={},i=1,n=body.length-1,d=0;
+  while(i<n){
+    i=skipTrivia(body,i); if(i>=n)break;
+    var c=body.charAt(i);
+    if(c==='"'||c==="'"||c==="`"){i=skipString(body,i);continue;}
+    if(c==="{"||c==="["||c==="("){d++;i++;continue;}
+    if(c==="}"||c==="]"||c===")"){d--;i++;continue;}
+    if(d===0&&/[A-Za-z_$]/.test(c)){
+      var j=i; while(j<n&&/[A-Za-z0-9_$]/.test(body.charAt(j)))j++;
+      var k=j; while(k<n&&/\s/.test(body.charAt(k)))k++;
+      if(body.charAt(k)===":"){
+        var vs=k+1; while(vs<n&&/\s/.test(body.charAt(vs)))vs++;
+        var ve=valueEnd(body,vs);
+        out[body.slice(i,j)]={s:vs,e:ve};
+        i=ve; continue;
+      }
+      i=j; continue;
+    }
+    i++;
+  }
+  return out;
+}
+
+function patchFields(src,id,fields){
+  var sp=objSpanForId(src,id);
+  if(!sp)return {src:src,ok:false,note:"δεν βρέθηκε κάρτα"};
+  var body=src.slice(sp[0],sp[1]+1),names=[],k;
+  for(k in fields){ if(Object.prototype.hasOwnProperty.call(fields,k))names.push(k); }
+  var tf=topFields(body),edits=[],added=[];
+  for(var i=0;i<names.length;i++){
+    var nm=names[i],val=JSON.stringify(fields[nm]);
+    if(tf[nm])edits.push({s:tf[nm].s,e:tf[nm].e,v:val});
+    else added.push(nm+": "+val);
+  }
+  edits.sort(function(a,b){return b.s-a.s;});
+  for(var j=0;j<edits.length;j++){ body=body.slice(0,edits[j].s)+edits[j].v+body.slice(edits[j].e); }
+  if(added.length){
+    var close=body.lastIndexOf("}");
+    var head=body.slice(0,close).replace(/\s+$/,"");
+    body=head+", "+added.join(", ")+" }";
+  }
+  return {src:src.slice(0,sp[0])+body+src.slice(sp[1]+1),ok:true,note:"πεδία: "+names.join(", ")};
+}
+
+function extractArray(src){
+  var fake={};
+  try{ new Function("window",src)(fake); if(Array.isArray(fake.MNIM_LEGAL))return fake.MNIM_LEGAL; }catch(e){}
+  return null;
+}
+
+function serialize(o){
+  var keys=[],k,i;
+  for(i=0;i<ORDER.length;i++){ if(Object.prototype.hasOwnProperty.call(o,ORDER[i]))keys.push(ORDER[i]); }
+  for(k in o){ if(Object.prototype.hasOwnProperty.call(o,k)&&keys.indexOf(k)<0)keys.push(k); }
+  var p=[];
+  for(i=0;i<keys.length;i++)p.push(keys[i]+": "+JSON.stringify(o[keys[i]]));
+  return "{ "+p.join(", ")+" }";
+}
+
+function runLegal(){
+  var src=S.legal.src,log=[],arr=S.legal.arr;
+  for(var i=0;i<LEGAL_PATCHES.length;i++){
+    var p=LEGAL_PATCHES[i],ex=null;
+    for(var j=0;j<arr.length;j++){ if(arr[j]&&arr[j].id===p.id){ex=arr[j];break;} }
+    if(!ex&&p.onlyIfExists){ log.push("[ΠΑΡΑΛΕΙΨΗ] "+p.id+" — δεν υπάρχει στο αρχείο, δεν δημιουργείται."); continue; }
+    var m={},k;
+    if(ex){ for(k in ex){ if(Object.prototype.hasOwnProperty.call(ex,k))m[k]=ex[k]; } }
+    for(k in p){ if(!Object.prototype.hasOwnProperty.call(p,k)||k==="onlyIfExists")continue;
+      if(k==="cat"&&ex&&Array.isArray(ex.cat)&&ex.cat.length)continue;
+      m[k]=p[k];
+    }
+    var sp=objSpanForId(src,p.id);
+    if(sp){ src=src.slice(0,sp[0])+serialize(m)+src.slice(sp[1]+1); log.push("[ΟΚ] "+p.id+" — αντικατάσταση"); }
+    else{ log.push("[ΑΠΟΤΥΧΙΑ] "+p.id+" — δεν βρέθηκε. Δεν προστέθηκε αυθαίρετα."); }
+  }
+  S.legal.out=src;
+  var chk=extractArray(src);
+  log.push("");
+  log.push(chk?("Έλεγχος σύνταξης: ΟΚ — "+chk.length+" καταχωρίσεις (αρχικό: "+arr.length+")"):"ΠΡΟΣΟΧΗ: απέτυχε ο έλεγχος σύνταξης. ΜΗΝ το ανεβάσεις.");
+  log.push("Γραμμές: αρχικό "+S.legal.src.split("\n").length+" | νέο "+src.split("\n").length);
+  log.push("Η διαφορά γραμμών είναι μορφοποίηση, όχι απώλεια. Μέτρο: το πλήθος καταχωρίσεων.");
+  $("lLegal").textContent=log.join("\n"); $("lLegal").classList.remove("hide");
+  $("tLegal").value=src; $("oLegal").classList.remove("hide");
+}
+
+function runEps(){
+  var src=S.eps.src,log=[];
+  for(var i=0;i<EP_PATCHES.length;i++){
+    var p=EP_PATCHES[i],r=patchFields(src,p.id,p.fields);
+    src=r.src;
+    log.push((r.ok?"[ΟΚ] ":"[ΠΑΡΑΛΕΙΨΗ] ")+p.id+" — "+r.note);
+  }
+  S.eps.out=src;
+  var before=(S.eps.src.match(/id\s*:\s*["'`]ep-/g)||[]).length;
+  var after=(src.match(/id\s*:\s*["'`]ep-/g)||[]).length;
+  log.push("");
+  log.push("Κάρτες ep-: αρχικό "+before+" | νέο "+after+(before===after?" (ΙΣΕΣ — καμία απώλεια)":" (ΔΙΑΦΟΡΑ — ΜΗΝ το ανεβάσεις)"));
+  log.push("Γραμμές: αρχικό "+S.eps.src.split("\n").length+" | νέο "+src.split("\n").length);
+  log.push("IDs, phases, bridges, see, sub, aliases, teaser και όλες οι άλλες κάρτες δεν τροποποιήθηκαν.");
+  $("lEps").textContent=log.join("\n"); $("lEps").classList.remove("hide");
+  $("tEps").value=src; $("oEps").classList.remove("hide");
+}
+
+function read(input,cb){
+  var f=input.files&&input.files[0]; if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){cb(String(r.result),f.name,f.size);};
+  r.onerror=function(){alert("Αποτυχία ανάγνωσης.");};
+  r.readAsText(f,"UTF-8");
+}
+
+function dl(text,name){
+  var b=new Blob([text],{type:"text/javascript;charset=utf-8"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+
+function cp(text,btn,label){
+  function ok(){btn.textContent="Αντιγράφηκε";setTimeout(function(){btn.textContent=label;},2000);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,function(){fallback();});}
+  else fallback();
+  function fallback(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");document.body.removeChild(t);ok();}
+}
+
+$("fLegal").addEventListener("change",function(){read(this,function(t,n,s){
+  S.legal.src=t; S.legal.arr=extractArray(t);
+  if(!S.legal.arr){$("iLegal").textContent="Αποτυχία: δεν βρέθηκε window.MNIM_LEGAL στο "+n+".";$("bLegal").disabled=true;return;}
+  $("iLegal").textContent=n+" | "+s+" bytes | "+t.split("\n").length+" γραμμές | "+S.legal.arr.length+" καταχωρίσεις";
+  $("bLegal").disabled=false;
+});});
+
+$("fEps").addEventListener("change",function(){read(this,function(t,n,s){
+  S.eps.src=t;
+  var c=(t.match(/id\s*:\s*["'`]ep-/g)||[]).length;
+  $("iEps").textContent=n+" | "+s+" bytes | "+t.split("\n").length+" γραμμές | "+c+" κάρτες ep-";
+  $("bEps").disabled=false;
+});});
+
+$("bLegal").addEventListener("click",runLegal);
+$("bEps").addEventListener("click",runEps);
+$("dLegal").addEventListener("click",function(){dl(S.legal.out,"legal.js");});
+$("dEps").addEventListener("click",function(){dl(S.eps.out,"episodes.js");});
+$("cLegal").addEventListener("click",function(){cp(S.legal.out,this,"Αντιγραφή");});
+$("cEps").addEventListener("click",function(){cp(S.eps.out,this,"Αντιγραφή");});
+
+})();
+</script>
+</body>
+</html>
