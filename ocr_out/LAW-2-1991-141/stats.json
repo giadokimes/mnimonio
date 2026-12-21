@@ -1,0 +1,63 @@
+{
+ "pdf": "input.pdf",
+ "pages": [
+  {
+   "page": 1,
+   "skew_deg": 0.0,
+   "gutter": [
+    1215,
+    1260
+   ],
+   "zones": 20,
+   "low_conf_words": 224,
+   "words": 646
+  },
+  {
+   "page": 2,
+   "skew_deg": -0.25,
+   "gutter": [
+    1211,
+    1259
+   ],
+   "zones": 21,
+   "low_conf_words": 407,
+   "words": 964
+  },
+  {
+   "page": 3,
+   "skew_deg": -0.25,
+   "gutter": [
+    1115,
+    1165
+   ],
+   "zones": 12,
+   "low_conf_words": 402,
+   "words": 1138
+  }
+ ],
+ "article_sequence_check": {
+  "found": [
+   2,
+   4,
+   9,
+   29
+  ],
+  "non_increasing": [],
+  "gaps": [
+   [
+    2,
+    4
+   ],
+   [
+    4,
+    9
+   ],
+   [
+    9,
+    29
+   ]
+  ]
+ },
+ "total_words": 2748,
+ "total_low_conf_words": 1033
+}
