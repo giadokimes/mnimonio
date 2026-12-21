@@ -1,0 +1,71 @@
+name: fek-monitor
+
+on:
+  schedule:
+    - cron: "17 5 * * *"          # κάθε μέρα 05:17 UTC
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Έλεγχος ενός ΦΕΚ (τεύχος/έτος/αριθμός, π.χ. 1/2026/9). Κενό = κανονική εκτέλεση"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: fek-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Εγκατάσταση pdftotext
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+
+      - name: Έλεγχος ΦΕΚ
+        id: run
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          set +e
+          if [ -n "$ONLY" ]; then
+            python3 tools/fek_monitor.py --only "$ONLY"
+          else
+            python3 tools/fek_monitor.py
+          fi
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Αποθήκευση state και αναφορών
+        run: |
+          git config user.name "fek-monitor"
+          git config user.email "fek-monitor@users.noreply.github.com"
+          git add state reports
+          if ! git diff --cached --quiet; then
+            git commit -m "fek-monitor: $(date -u +%F)"
+            git pull --rebase --autostash
+            git push
+          fi
+
+      - name: Άνοιγμα issue (μόνο αν υπάρχει εύρημα, προειδοποίηση ή σφάλμα)
+        if: ${{ hashFiles('reports/.notify') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head -c 60000 reports/latest.md > /tmp/body.md
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Έλεγχος ΦΕΚ $(date -u +%F)" \
+            --body-file /tmp/body.md
+
+      - name: Αποτυχία αν δεν δούλεψε τίποτα
+        if: ${{ steps.run.outputs.rc != '0' }}
+        run: |
+          echo "Το script τερμάτισε με κωδικό ${{ steps.run.outputs.rc }} — δες reports/latest.md"
+          exit 1
