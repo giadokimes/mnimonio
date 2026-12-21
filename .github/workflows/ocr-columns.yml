@@ -1,5 +1,4 @@
 name: ocr-columns
-
 on:
   workflow_dispatch:
     inputs:
@@ -14,32 +13,26 @@ on:
         description: "Τελευταία σελίδα (προαιρετικό)"
         required: false
         default: ""
-
 permissions:
   contents: write
-
 concurrency:
   group: ocr-columns
   cancel-in-progress: false
-
 jobs:
   ocr:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Εγκατάσταση εργαλείων
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ell
           pip install pillow numpy
           tesseract --list-langs
-
       - name: OCR ανά στήλη
         env:
           SRC: ${{ inputs.source }}
@@ -52,8 +45,27 @@ jobs:
             *) test -f "$SRC" || { echo "ΣΦΑΛΜΑ: δεν υπάρχει το αρχείο $SRC στο repo"; exit 1; }; cp "$SRC" input.pdf ;;
           esac
           head -c 4 input.pdf | grep -q '%PDF' || { echo "ΣΦΑΛΜΑ: το αρχείο δεν είναι PDF"; exit 1; }
-          NAME=$(basename "$SRC" | sed 's/\.[Pp][Dd][Ff]$//' | tr -c 'A-Za-z0-9_\n-' '_')
+          # Μοναδικό, αναγνωρίσιμο όνομα φακέλου.
+          # Πριν: κάθε URL που έληγε σε /pdf έδινε NAME=pdf και το rm -rf
+          # έσβηνε το προηγούμενο αποτέλεσμα.
+          SRC_CLEAN="${SRC%%\?*}"
+          if [[ "$SRC_CLEAN" =~ apiFEK/([0-9]+)/([0-9]+)/([0-9]+) ]]; then
+            NAME="FEK-${BASH_REMATCH[1]}-${BASH_REMATCH[2]}-${BASH_REMATCH[3]}"
+          elif [[ "$SRC_CLEAN" =~ apiLAW/([0-9]+)/([0-9]+)/([0-9]+) ]]; then
+            NAME="LAW-${BASH_REMATCH[1]}-${BASH_REMATCH[2]}-${BASH_REMATCH[3]}"
+          else
+            BASE=$(basename "$SRC_CLEAN" | sed 's/\.[Pp][Dd][Ff]$//')
+            if [ -z "$BASE" ] || [ "$BASE" = "pdf" ] || [ "$BASE" = "/" ]; then
+              NAME="src-$(printf '%s' "$SRC" | sha256sum | cut -c1-12)"
+            else
+              NAME=$(printf '%s' "$BASE" | tr -c 'A-Za-z0-9_\n-' '_')
+            fi
+          fi
           OUT="ocr_out/$NAME"
+          case "$OUT" in
+            ocr_out/?*) : ;;
+            *) echo "ΣΦΑΛΜΑ: μη έγκυρο όνομα εξόδου: $OUT"; exit 1 ;;
+          esac
           rm -rf "$OUT"
           ARGS=()
           if [[ "$FIRST" =~ ^[0-9]+$ ]]; then ARGS+=(--first "$FIRST"); fi
@@ -61,7 +73,6 @@ jobs:
           python3 tools/ocr_columns.py input.pdf --out "$OUT" "${ARGS[@]}"
           echo "OUT=$OUT" >> "$GITHUB_ENV"
           { echo "OCR ολοκληρώθηκε: $OUT"; echo; echo "ΑΝΕΠΙΒΕΒΑΙΩΤΟ κείμενο — άνοιξε review.md"; } >> "$GITHUB_STEP_SUMMARY"
-
       - name: Αποθήκευση αποτελεσμάτων
         run: |
           git config user.name "ocr-columns"
