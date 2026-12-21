@@ -1,0 +1,113 @@
+{
+ "pdf": "input.pdf",
+ "pages": [
+  {
+   "page": 1,
+   "skew_deg": 0.0,
+   "gutter": [
+    1209,
+    1259
+   ],
+   "zones": 13,
+   "low_conf_words": 82,
+   "words": 502
+  },
+  {
+   "page": 2,
+   "skew_deg": 0.0,
+   "gutter": [
+    1215,
+    1269
+   ],
+   "zones": 37,
+   "low_conf_words": 509,
+   "words": 1300
+  },
+  {
+   "page": 3,
+   "skew_deg": 0.0,
+   "gutter": [
+    1209,
+    1263
+   ],
+   "zones": 30,
+   "low_conf_words": 364,
+   "words": 1098
+  },
+  {
+   "page": 4,
+   "skew_deg": 0.0,
+   "gutter": [
+    1221,
+    1272
+   ],
+   "zones": 45,
+   "low_conf_words": 542,
+   "words": 1265
+  },
+  {
+   "page": 5,
+   "skew_deg": 0.0,
+   "gutter": [
+    1202,
+    1257
+   ],
+   "zones": 9,
+   "low_conf_words": 76,
+   "words": 428
+  },
+  {
+   "page": 6,
+   "skew_deg": 0.0,
+   "gutter": null,
+   "zones": 0,
+   "low_conf_words": 0,
+   "words": 0
+  },
+  {
+   "page": 7,
+   "skew_deg": 0.0,
+   "gutter": null,
+   "zones": 0,
+   "low_conf_words": 0,
+   "words": 0
+  },
+  {
+   "page": 8,
+   "skew_deg": 0.0,
+   "gutter": null,
+   "zones": 1,
+   "low_conf_words": 132,
+   "words": 575
+  }
+ ],
+ "article_sequence_check": {
+  "found": [
+   1,
+   2,
+   3,
+   4,
+   7,
+   6,
+   10
+  ],
+  "non_increasing": [
+   [
+    7,
+    6
+   ]
+  ],
+  "gaps": [
+   [
+    4,
+    7
+   ],
+   [
+    6,
+    10
+   ]
+  ]
+ },
+ "total_words": 5168,
+ "total_low_conf_words": 1705
+}
