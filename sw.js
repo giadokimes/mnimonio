@@ -1,9 +1,9 @@
-/* Μνημόνιο Τσέπης — Service Worker (mnim-v12)
+/* Μνημόνιο Τσέπης — Service Worker (mnim-v13)
    v10: κατηγορία Ζώα — κωδικοποιημένο ν.4830/2021 έως ν.5270/2026,
         Εγκ. ΥΠΕΣ 23/67430/23.12.2025, 80 κάρτες.
    Διαχειρίζεται ΜΟΝΟ caches "mnim-*" — προστασία sibling apps στο ίδιο origin. */
 
-const CACHE_VERSION = "mnim-v12";
+const CACHE_VERSION = "mnim-v13";
 
 const CORE = ["./", "./index.html"];
 
@@ -22,8 +22,6 @@ const DATA = [
 
 const OPTIONAL = [
   "./manifest.json",
-  "./favicon.svg",
-  "./icons.html",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-192.png",
