@@ -6,8 +6,8 @@ ocr_columns.py -- OCR δίστηλων σαρωμένων ΦΕΚ ΜΕ ΞΕΧΩΡ
 Γιατί: αν δώσεις ολόκληρη τη σελίδα στο tesseract, διαβάζει οριζόντια και ανακατεύει τις στήλες.
 Εδώ: (1) ισιώνει ελαφρά κλίση, (2) βρίσκει την κάθετη αυλάκωση (gutter), (3) κόβει τη σελίδα σε ζώνες:
   - ζώνες ΠΑΝΩ ΑΠΟ ΟΛΟ το πλάτος (τίτλοι/πίνακες που περνούν πάνω από την αυλάκωση) -> ως έχουν,
-  - δίστηλες ζώνες -> διαβάζεται ΠΡΩΤΑ ολόκληρη η αριστερή στήλη, ΜΕΤΑ ολόκληρη η δεξιά,
-(4) γράφει ΑΝΕΠΙΒΕΒΑΙΩΤΟ κείμενο + εικόνα κάθε ζώνης δίπλα-δίπλα για ανάγνωση από άνθρωπο,
+  - δίστηλες ζώνες -> ΠΡΩΤΑ ολόκληρη η αριστερή στήλη, ΜΕΤΑ ολόκληρη η δεξιά,
+(4) γράφει ΑΝΕΠΙΒΕΒΑΙΩΤΟ κείμενο + εικόνα κάθε ζώνης για ανάγνωση από άνθρωπο,
 σημαίνοντας λέξεις με χαμηλή βεβαιότητα και ελέγχοντας τη σειρά αρίθμησης των άρθρων.
 
 Έξοδος (στο --out):  <όνομα>.UNVERIFIED.md   review.md   stats.json   crops/*.jpg
@@ -64,7 +64,7 @@ def estimate_skew(ink):
     h, w = ink.shape
     small = Image.fromarray((ink * 255).astype(np.uint8)).resize(
         (max(1, w // 4), max(1, h // 4)), Image.BILINEAR)
-    best, best_a = -1, 0.0
+    best, best_a = -1.0, 0.0
     for ang in np.arange(-2.0, 2.01, 0.25):
         r = np.asarray(small.rotate(ang, resample=Image.BILINEAR, fillcolor=0),
                        dtype=np.float32)
@@ -76,7 +76,7 @@ def estimate_skew(ink):
 
 
 def find_gutter(ink):
-    """Επιστρέφει (x_αριστερά, x_δεξιά) της αυλάκωσης ή None.
+    """(x_αριστερά, x_δεξιά) της αυλάκωσης ή None.
 
     Ψηφοφορία ανά οριζόντια λωρίδα: η αυλάκωση είναι η φαρδιά περιοχή που είναι άδεια
     στις περισσότερες λωρίδες. Έτσι οι τίτλοι που περνούν πάνω από την αυλάκωση δεν την
@@ -85,11 +85,10 @@ def find_gutter(ink):
     h, w = ink.shape
     top, bot = int(h * 0.05), int(h * 0.95)
     body = ink[top:bot].copy()
-    colfrac = body.mean(axis=0)
     content_rows = body.any(axis=1)
     if content_rows.any():
         colfrac = body[content_rows].mean(axis=0)
-    body[:, colfrac > 0.55] = False  # κάθετη γραμμή (rule) ανάμεσα στις στήλες
+        body[:, colfrac > 0.55] = False  # κάθετη γραμμή (rule) ανάμεσα στις στήλες
     strip = 150
     lo, hi = int(w * 0.30), int(w * 0.70)
     votes = np.zeros(w, dtype=np.int32)
@@ -124,7 +123,6 @@ def zones(ink, gutter):
     rule = ink[:, g0:g1].mean(axis=0) > 0.55
     band = ink[:, g0:g1][:, ~rule] if (~rule).any() else ink[:, g0:g1]
     rows = band.any(axis=1) if band.size else np.zeros(h, dtype=bool)
-    # κλείσιμο μικρών κενών ώστε μια γραμμή που περνά την αυλάκωση να γίνει ενιαία ζώνη
     close = 22
     idx = np.where(rows)[0]
     spans = []
@@ -133,7 +131,6 @@ def zones(ink, gutter):
             spans[-1][1] = y
         else:
             spans.append([y, y])
-    # αγνόησε θόρυβο (πολύ λεπτές κηλίδες)
     spans = [(max(0, a - 6), min(h, b + 7)) for a, b in spans if (b - a) >= 14]
     out, cur = [], 0
     for a, b in spans:
@@ -220,11 +217,12 @@ def main():
     crops_dir = os.path.join(a.out, "crops")
     os.makedirs(crops_dir, exist_ok=True)
     stats = {"pdf": os.path.basename(a.pdf), "pages": []}
+
     body_md = ["# %s — OCR ΑΝΕΠΙΒΕΒΑΙΩΤΟ" % name, "",
                "> **ΑΝΕΠΙΒΕΒΑΙΩΤΟ ΚΕΙΜΕΝΟ OCR.** Δεν επιτρέπεται να μπει στη βάση χωρίς πλήρη "
                "ανάγνωση και έλεγχο έναντι του PDF. Λέξεις με χαμηλή βεβαιότητα σημειώνονται "
                "ως [[λέξη]].", ""]
-    review_md = ["# %s — φύλλο ελέγχου (εικόνα ζώνης → κείμενο)" % name, ""]
+    review_md = ["# %s — φύλλο ελέγχου (εικόνα ζώνης -> κείμενο)" % name, ""]
     all_text = []
 
     with tempfile.TemporaryDirectory() as wd:
@@ -246,8 +244,7 @@ def main():
                    "gutter": list(map(int, g)) if g else None,
                    "zones": 0, "low_conf_words": 0, "words": 0}
             body_md += ["", "## Σελίδα %d" % pi, ""]
-            review_md += ["", "## Σελίδα %d (%s)" % (
-                pi, "δύο στήλες" if g else "μία στήλη")]
+            review_md += ["", "## Σελίδα %d (%s)" % (pi, "δύο στήλες" if g else "μία στήλη")]
             if not ink.any():
                 body_md.append("_(κενή σελίδα)_")
                 stats["pages"].append(pst)
@@ -260,7 +257,6 @@ def main():
                 else:
                     gm = (g[0] + g[1]) // 2
                     parts = [("Αριστερή στήλη", 0, gm), ("Δεξιά στήλη", gm, w)]
-                psm = 6
                 for label, x0, x1 in parts:
                     box = trim(ink, x0, x1, y0, y1)
                     if box is None:
@@ -269,26 +265,23 @@ def main():
                     if (by1 - by0) < 18:
                         continue
                     crop = img.crop((bx0, by0, bx1, by1))
-                    lines, nw = ocr_image(crop, psm, a.lang)
+                    lines, nw = ocr_image(crop, 6, a.lang)
                     text, nlow = fmt_lines(lines, a.low_conf)
                     zi += 1
                     pst["words"] += nw
                     pst["low_conf_words"] += nlow
-                    tag = label if kind == "two" else (
-                        "πλήρες πλάτος" if kind == "full" else "σελίδα")
+                    tag = {"full": "πλήρες πλάτος", "single": "σελίδα"}.get(kind, label)
                     fn = "p%03d_z%02d.jpg" % (pi, zi)
                     small = crop.copy()
                     sc = 1100.0 / max(small.width, 1)
                     if sc < 1:
-                        small = small.resize(
-                            (max(1, int(small.width * sc)), max(1, int(small.height * sc))),
-                            Image.LANCZOS)
+                        small = small.resize((int(small.width * sc), int(small.height * sc)),
+                                             Image.LANCZOS)
                     small.save(os.path.join(crops_dir, fn), quality=55)
                     body_md += [text, ""]
                     all_text.append(text)
                     review_md += ["", "### ζώνη %d — %s%s" % (
-                        zi, tag,
-                        (" — %d λέξεις χαμηλής βεβαιότητας" % nlow) if nlow else ""),
+                        zi, tag, (" — %d λέξεις χαμηλής βεβαιότητας" % nlow) if nlow else ""),
                         "![](crops/%s)" % fn, "", "```", text, "```"]
             pst["zones"] = zi
             stats["pages"].append(pst)
@@ -306,12 +299,11 @@ def main():
     stats["total_low_conf_words"] = sum(p["low_conf_words"] for p in stats["pages"])
 
     seq_md = ["", "## Αυτόματος έλεγχος σειράς άρθρων (μόνο ένδειξη)", "",
-              "- άρθρα που βρέθηκαν με τη σειρά: %s" % (
-                  ", ".join(map(str, nums)) or "κανένα"),
+              "- άρθρα που βρέθηκαν με τη σειρά: %s" % (", ".join(map(str, nums)) or "κανένα"),
               "- αριθμοί που δεν αυξάνονται (πιθανό ανακάτεμα στηλών ή λάθος OCR): %s" % (
-                  ", ".join("%d→%d" % tuple(x) for x in seq["non_increasing"]) or "κανένα"),
+                  ", ".join("%d->%d" % tuple(x) for x in seq["non_increasing"]) or "κανένα"),
               "- άλματα στην αρίθμηση (πιθανό χαμένο άρθρο ή λάθος OCR): %s" % (
-                  ", ".join("%d→%d" % tuple(x) for x in seq["gaps"]) or "κανένα")]
+                  ", ".join("%d->%d" % tuple(x) for x in seq["gaps"]) or "κανένα")]
 
     with open(os.path.join(a.out, name + ".UNVERIFIED.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(body_md + seq_md) + "\n")
