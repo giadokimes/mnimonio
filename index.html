@@ -54,7 +54,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 a{color:var(--cyan);text-decoration:none}
 svg{display:block}
 .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 14px}
-header{position:sticky;top:0;z-index:40;padding-top:var(--safe-t);
+.cat-head,.subhead,.card{scroll-margin-top:calc(var(--hdr-h) + 14px)}
+.topstack{position:sticky;top:0;z-index:40}
+header{position:static;top:auto;z-index:auto;padding-top:var(--safe-t);
   background:linear-gradient(180deg,rgba(11,19,34,.985),rgba(11,19,34,.93));
   backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;gap:10px;padding:10px 14px;max-width:760px;margin:0 auto}
@@ -78,7 +80,7 @@ header{position:sticky;top:0;z-index:40;padding-top:var(--safe-t);
 .search input::-webkit-search-cancel-button{display:none}
 .search .clr{width:32px;height:32px;border-radius:8px;display:none;place-items:center;background:var(--overlay);color:var(--dim)}
 .search.has .clr{display:grid}
-.chips{position:sticky;top:var(--hdr-h);z-index:35;background:linear-gradient(180deg,rgba(8,13,24,.98),rgba(8,13,24,.88));
+.chips{position:static;top:auto;z-index:auto;background:linear-gradient(180deg,rgba(8,13,24,.98),rgba(8,13,24,.88));
   backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .chips-in{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;max-width:760px;margin:0 auto}
 .chips-in::-webkit-scrollbar{height:0}
@@ -103,8 +105,9 @@ main{padding-top:14px}
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--amber)}
 .card.v-ok::before{background:linear-gradient(180deg,var(--green),#1c7a4f)}
 .card:active{transform:scale(.985);border-color:var(--line2)}
-.card .top{display:flex;gap:10px;align-items:flex-start}
-.card h3{margin:0;font-size:1.04rem;font-weight:800;line-height:1.3;flex:1}
+.card .top{display:flex;gap:10px;align-items:flex-start;flex-wrap:nowrap}
+.card .regimes{flex:0 0 auto}
+.card h3{margin:0;font-size:1.04rem;font-weight:800;line-height:1.3;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;white-space:normal}
 .card .teaser{margin:6px 0 0;color:var(--dim);font-size:.86rem;line-height:1.4}
 .regimes{display:flex;flex-direction:column;gap:5px;flex:0 0 auto;align-items:flex-end}
 .rchip{font-size:.68rem;font-weight:900;letter-spacing:.4px;padding:3px 8px;border-radius:7px;text-transform:uppercase;white-space:nowrap;border:1.5px solid}
@@ -369,6 +372,7 @@ main{padding-top:14px}
 </head>
 <body>
 
+<div class="topstack" id="topstack">
 <header id="hdr">
   <div class="hrow">
     <div class="brand">
@@ -390,6 +394,7 @@ main{padding-top:14px}
 </header>
 
 <div class="chips fade-r"><div class="chips-in" id="chips"></div></div>
+</div>
 
 <main class="wrap" id="list"></main>
 
@@ -521,8 +526,9 @@ function stateTag(st){
   return '<span class="tagv pend">ΕΚΚΡΕΜΕΙ</span>';
 }
 function measure(){
-  var h=$("#hdr"),b=$("#safebar");
-  if(h)document.documentElement.style.setProperty("--hdr-h",h.offsetHeight+"px");
+  var t=$("#topstack"),h=$("#hdr"),b=$("#safebar");
+  var top=t||h;
+  if(top)document.documentElement.style.setProperty("--hdr-h",top.offsetHeight+"px");
   if(b)document.documentElement.style.setProperty("--bar-h",b.offsetHeight+"px");
 }
 function renderChips(scrollToActive){
@@ -1120,7 +1126,7 @@ window.addEventListener("hashchange",function(){if(!stack.length)applyHash()});
 window.addEventListener("resize",measure);
 if(window.ResizeObserver){
   var ro=new ResizeObserver(measure);
-  ro.observe($("#hdr"));ro.observe($("#safebar"));
+  ro.observe($("#hdr"));ro.observe($("#safebar"));if($("#topstack"))ro.observe($("#topstack"));if($("#chips"))ro.observe($("#chips"));
 }
 renderChips(true);renderList();measure();
 applyHash();
