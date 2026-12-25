@@ -342,6 +342,14 @@ main{padding-top:14px}
   <div class="view-b" id="libBody"></div>
 </section>
 
+<section class="view" id="ansView" aria-hidden="true">
+  <div class="view-h"><div class="in">
+    <button class="back" data-back="1" aria-label="Πίσω"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="anTitle">Αμφιβολίες πεδίου</h2>
+  </div><div class="antrail" id="anTrail"></div></div>
+  <div class="view-b" id="anBody"></div>
+</section>
+
 <section class="view" id="artView" aria-hidden="true">
   <div class="view-h"><div class="in">
     <button class="back" data-back="1" aria-label="Πίσω"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -389,7 +397,7 @@ main{padding-top:14px}
 <script src="data/domains/minors.js"></script>
 <script src="data/domains/kok.js"></script>
 <script src="data/domains/planning.js"></script>
-<script src="data/domains/answers.js"></script>
+<script src="data/answers.js"></script>
 
 <script>
 (function(){
@@ -453,8 +461,9 @@ function measure(){
 function renderChips(scrollToActive){
   var counts={all:CARDS.length};
   META.categories.forEach(function(c){counts[c.key]=CARDS.filter(function(x){return x&&x.cat===c.key}).length});
-  var ansN=CARDS.filter(function(c){return c&&c.answer}).length;
-  var html='<button class="chip ans'+(state.cat==="__ans"?" on":"")+'" data-cat="__ans">ΑΜΦΙΒΟΛΙΕΣ <span class="n">'+ansN+'</span></button>'+
+  var AN=window.MNIM_ANSWERS||{cells:{}};
+  var ansN=Object.keys(AN.cells||{}).reduce(function(s,k){return s+AN.cells[k].opts.length},0);
+  var html='<button class="chip ans" data-ans="1">ΑΜΦΙΒΟΛΙΕΣ <span class="n">'+ansN+'</span></button>'+
     '<button class="chip'+(state.cat==="all"?" on":"")+'" data-cat="all">Όλα <span class="n">'+counts.all+'</span></button>';
   META.categories.slice().sort(function(a,b){return a.order-b.order}).forEach(function(c){
     html+='<button class="chip'+(state.cat===c.key?" on":"")+'" data-cat="'+esc(c.key)+'">'+esc(c.label)+' <span class="n">'+(counts[c.key]||0)+'</span></button>';
@@ -488,7 +497,6 @@ function renderList(){
     var items=CARDS.filter(function(c){
       if(!c)return false;
       if(q)return haystack(c).indexOf(q)>-1;
-      if(state.cat==="__ans")return !!c.answer;
       return state.cat==="all"||c.cat===state.cat;
     });
     var html="";
@@ -497,14 +505,12 @@ function renderList(){
       if(!items.length)html+='<div class="empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.6"/></svg>Δεν βρέθηκε κάτι. Δοκίμασε άλλη λέξη ή αριθμό άρθρου (π.χ. καυγάς, δάγκωμα, 308).</div>';
       else items.forEach(function(c){html+=cardHTML(c)});
     }else{
-      var label=state.cat==="all"?"Όλα τα σενάρια":state.cat==="__ans"?"Αμφιβολίες πεδίου":catLabel(state.cat);
+      var label=state.cat==="all"?"Όλα τα σενάρια":catLabel(state.cat);
       html+='<div class="cat-head"><h2>'+esc(label)+'</h2><span>'+items.length+' κάρτες</span></div>';
       var groups={},order=[];
       items.forEach(function(c){var s=c.sub||"Γενικά";if(!groups[s]){groups[s]=[];order.push(s)}groups[s].push(c)});
-      var PRI={"ΠΙΑΝΩ":1,"ΚΑΝΩ":2,"ΕΙΔΟΠΟΙΩ":3,"ΛΕΩ":4};
-      order.sort(function(x,y){return (PRI[x]||99)-(PRI[y]||99)});
       order.forEach(function(g){
-        if(order.length>1||state.cat==="all"||state.cat==="__ans")html+='<div class="subhead'+(PRI[g]?" doubt":"")+'">'+esc(g)+(PRI[g]?'<i>αμφιβολία</i>':'')+'</div>';
+        if(order.length>1||state.cat==="all")html+='<div class="subhead">'+esc(g)+'</div>';
         groups[g].forEach(function(c){html+=cardHTML(c)});
       });
       if(!items.length)html+='<div class="empty">Δεν υπάρχουν κάρτες σε αυτή την κατηγορία ακόμη.</div>';
@@ -551,15 +557,6 @@ function buildCard(id){
   $("#cvTitle").textContent=c.title;
   var phases=resolvePhases(c),chk=getChk(id),body="";
   body+='<div class="desc">'+esc(c.teaser)+'</div>';
-  if(c.answer){
-    var a=c.answer,vc=a.v==="ΝΑΙ"?"yes":a.v==="ΟΧΙ"?"no":a.v==="ΕΞΑΡΤΑΤΑΙ"?"dep":a.v==="ΑΡΙΘΜΟΣ"?"num":a.v==="ΥΠΟΧΡΕΩΤΙΚΑ"?"must":"unk";
-    body+='<div class="ansbox '+vc+'"><div class="ansv">'+esc(a.v)+'</div><p class="ansl">'+esc(a.line)+'</p>';
-    if(a.disc)body+='<div class="ansz"><em>Ο ΟΡΟΣ ΠΟΥ ΤΟ ΑΛΛΑΖΕΙ</em><p>'+esc(a.disc)+'</p></div>';
-    if(a.notify)body+='<div class="ansz notify"><em>ΕΙΔΟΠΟΙΗΣΕ ΚΑΙ</em><p>'+esc(a.notify)+'</p></div>';
-    if(a.open&&a.open.length)body+='<div class="ansz open"><em>ΕΚΚΡΕΜΗ ΣΚΕΛΟΣ — ΔΕΝ ΤΟ ΚΛΕΙΝΩ</em><p>'+esc(a.open.join(" · "))+' — ενημέρωση ΑΥ / εισαγγελέα. Η ασφαλής διέξοδος δεν αναστέλλει υποχρεωτική ενέργεια.</p></div>';
-    body+='</div>';
-  }
-  if(c.key)body+='<div class="keyact '+esc(c.key.type)+'" style="margin-bottom:16px"><span>'+esc(c.key.text)+'</span></div>';
   (c.warns||[]).forEach(function(w){body+='<div class="warn '+(w.type==="amber"?"amber":"")+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex:0 0 auto"><path d="M12 3l9 16H3l9-16z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>'+esc(w.text)+'</span></div>'});
   phases.forEach(function(ph,pi){
     if(ph.broken)body+='<div class="warn"><span>Λείπει το κοινό block «'+esc(ph.title.replace("Άγνωστο block: ",""))+'» από το core.js. Τα βήματα δεν φορτώθηκαν.</span></div>';
@@ -595,7 +592,7 @@ function buildCard(id){
     c.see.forEach(function(sid){var sc=cardById[sid];if(sc)seeHtml+='<button data-card="'+esc(sid)+'">'+esc(sc.title)+'</button>'});
     if(seeHtml)body+='<div class="sec-t">Δες επίσης</div><div class="seealso">'+seeHtml+'</div>';
   }
-  if(!c.answer)body+='<button class="resetbtn" id="resetChk">Νέο συμβάν — μηδενισμός checklist</button>';
+  body+='<button class="resetbtn" id="resetChk">Νέο συμβάν — μηδενισμός checklist</button>';
   body+='<div class="meta-line"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Επαλήθευση: '+(c.verified?'<b class="vd">'+esc(c.verified)+'</b>':'<b class="nv">ΜΗ ΕΠΑΛΗΘΕΥΜΕΝΟ</b>')+' · Δεδομένα: '+esc(META.dataVersion||"—")+'</div>';
   body+='<div class="disc-badge">Ενδεικτικό βοήθημα μνήμης — όχι νομική συμβουλή ούτε επίσημη οδηγία. Σε αμφιβολία → Αξ. Υπηρεσίας / Εισαγγελέας Υπηρεσίας.</div>';
   $("#cvBody").innerHTML=body;
@@ -636,7 +633,7 @@ function validate(){
   CARDS.forEach(function(c){
     if(!c||!c.id)return;
     if(!Array.isArray(c.regime))out.push({t:"bad",m:c.id+": λείπει το πεδίο regime (πίνακας)."});
-    if(!Array.isArray(c.phases)&&!c.answer)out.push({t:"bad",m:c.id+": λείπει το πεδίο phases (πίνακας)."});
+    if(!Array.isArray(c.phases))out.push({t:"bad",m:c.id+": λείπει το πεδίο phases (πίνακας)."});
     (c.legal||[]).forEach(function(lid){if(!legalById[lid])out.push({t:"bad",m:c.id+" → άγνωστη παραπομπή άρθρου «"+lid+"»."})});
     (c.see||[]).forEach(function(sid){if(!cardById[sid])out.push({t:"warn",m:c.id+" → «Δες επίσης» προς ανύπαρκτη κάρτα «"+sid+"»."})});
     (c.phases||[]).forEach(function(p){if(p&&p.b&&!BLOCKS[p.b])out.push({t:"bad",m:c.id+" → άγνωστο block «"+p.b+"» στο core.js."})});
@@ -777,9 +774,9 @@ function buildLib(){
   }
   $("#libBody").innerHTML=body;
 }
-var VIEW={card:"cardView",art:"artView",lib:"libView"};
+var VIEW={card:"cardView",art:"artView",lib:"libView",ans:"ansView"};
 function hideAll(){
-  ["cardView","libView","artView"].forEach(function(v){var e=$("#"+v);e.classList.remove("open");e.setAttribute("aria-hidden","true")});
+  ["cardView","libView","artView","ansView"].forEach(function(v){var e=$("#"+v);e.classList.remove("open");e.setAttribute("aria-hidden","true")});
 }
 function showView(id){
   hideAll();
@@ -789,6 +786,7 @@ function showView(id){
 function renderScreen(sc){
   if(sc.type==="card")buildCard(sc.id);
   else if(sc.type==="art")buildArt(sc.id);
+  else if(sc.type==="ans")buildAns(sc);
   else buildLib();
   showView(VIEW[sc.type]);
   $("#"+VIEW[sc.type]).scrollTop=sc.scroll||0;
@@ -824,7 +822,7 @@ function applyHash(){
   var m=/^cat=([a-z0-9_-]+)$/i.exec(h);
   if(m){
     var key=m[1];
-    var exists=key==="all"||key==="__ans"||META.categories.some(function(c){return c.key===key});
+    var exists=key==="all"||META.categories.some(function(c){return c.key===key});
     if(exists){state.cat=key;LS.set("cat",key);renderChips(true);renderList()}
   }
 }
