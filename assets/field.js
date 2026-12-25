@@ -182,8 +182,8 @@ var zero=0,part=0,full=0;
 K.scenes.forEach(function(s){h.push('<tr><th class="rh">'+esc(s[1])+'</th>');
 K.doubts.forEach(function(d){var cc=K.cells[s[0]+"|"+d[0]];
 if(!cc){zero++;h.push('<td class="zero">0</td>');return;}
-var bad=0;cc.opts.forEach(function(o){if(ansLvl(o)!=="ok")bad++;});
-var cls=bad===0?"full":(bad===cc.opts.length?"zero":"part");
+var bu=0,bp=0;cc.opts.forEach(function(o){var L=ansLvl(o);if(L==="unk")bu++;else if(L==="part")bp++;});
+var cls=(bu===cc.opts.length)?"zero":((bu+bp===0)?"full":"part");
 if(cls==="full")full++;else if(cls==="part")part++;else zero++;
 h.push('<td class="'+cls+'"><button data-act="cov" data-s="'+s[0]+'" data-d="'+d[0]+'">'+cc.opts.length+'</button></td>');});
 h.push('</tr>');});
