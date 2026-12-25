@@ -488,6 +488,7 @@ function renderList(){
     var items=CARDS.filter(function(c){
       if(!c)return false;
       if(q)return haystack(c).indexOf(q)>-1;
+      if(state.cat==="__ans")return !!c.answer;
       return state.cat==="all"||c.cat===state.cat;
     });
     var html="";
@@ -500,8 +501,10 @@ function renderList(){
       html+='<div class="cat-head"><h2>'+esc(label)+'</h2><span>'+items.length+' κάρτες</span></div>';
       var groups={},order=[];
       items.forEach(function(c){var s=c.sub||"Γενικά";if(!groups[s]){groups[s]=[];order.push(s)}groups[s].push(c)});
+      var PRI={"ΠΙΑΝΩ":1,"ΚΑΝΩ":2,"ΕΙΔΟΠΟΙΩ":3,"ΛΕΩ":4};
+      order.sort(function(x,y){return (PRI[x]||99)-(PRI[y]||99)});
       order.forEach(function(g){
-        if(order.length>1||state.cat==="all")html+='<div class="subhead">'+esc(g)+'</div>';
+        if(order.length>1||state.cat==="all"||state.cat==="__ans")html+='<div class="subhead'+(PRI[g]?" doubt":"")+'">'+esc(g)+(PRI[g]?'<i>αμφιβολία</i>':'')+'</div>';
         groups[g].forEach(function(c){html+=cardHTML(c)});
       });
       if(!items.length)html+='<div class="empty">Δεν υπάρχουν κάρτες σε αυτή την κατηγορία ακόμη.</div>';
