@@ -256,6 +256,43 @@ main{padding-top:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(min-width:600px){.card h3{font-size:1.1rem}.stat-grid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:359px){.callbtn{font-size:.8rem}.callbtn.e166,.callbtn.e100{flex:0 0 66px}}
+
+/* ===== ΑΜΦΙΒΟΛΙΕΣ ΠΕΔΙΟΥ + ΠΙΝΑΚΕΣ (26.12.2026) ===== */
+.ansbox{border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;margin:0 0 16px;background:var(--surface2);position:relative}
+.ansbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+.ansbox.yes::before,.ansbox.must::before{background:var(--green)}
+.ansbox.no::before{background:var(--red)}
+.ansbox.dep::before{background:var(--amber)}
+.ansbox.num::before{background:var(--cyan)}
+.ansbox.unk::before{background:var(--violet)}
+.ansv{font-size:1.5rem;font-weight:800;letter-spacing:.02em;line-height:1.15;padding:14px 16px 0 18px;color:var(--blue)}
+.ansbox.yes .ansv,.ansbox.must .ansv{color:var(--green)}
+.ansbox.no .ansv{color:var(--red)}
+.ansbox.dep .ansv{color:var(--amber)}
+.ansbox.num .ansv{color:var(--cyan)}
+.ansbox.unk .ansv{color:var(--violet)}
+.ansl{margin:8px 0 0;padding:0 16px 14px 18px;color:var(--ink);font-size:1rem;line-height:1.5}
+.ansz{padding:11px 16px 12px 18px;border-top:1px solid var(--line)}
+.ansz em{display:block;font-style:normal;font-size:.66rem;font-weight:800;letter-spacing:.14em;color:var(--mute);margin-bottom:5px}
+.ansz p{margin:0;font-size:.92rem;line-height:1.5;color:var(--dim)}
+.ansz.notify{background:linear-gradient(90deg,rgba(245,165,36,.14),transparent)}
+.ansz.notify em{color:var(--amber)}
+.ansz.open{background:linear-gradient(90deg,rgba(139,92,246,.16),transparent)}
+.ansz.open em{color:var(--violet)}
+.penrow{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);padding:11px 12px;margin-bottom:8px}
+.penrow.unk{border-color:var(--violet);background:rgba(139,92,246,.08)}
+.penh{display:flex;gap:10px;align-items:flex-start;margin-bottom:7px}
+.penh b{flex:1;font-size:.94rem;line-height:1.35}
+.penamt{flex:0 0 auto;min-width:76px;text-align:right;font-weight:800;font-size:.86rem;color:var(--amber);font-variant-numeric:tabular-nums}
+.penrow.unk .penamt{color:var(--violet);font-size:.7rem}
+.penf{font-size:.84rem;line-height:1.45;color:var(--dim);padding:4px 0;border-top:1px dashed var(--line)}
+.penf em{display:block;font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.12em;color:var(--mute);margin-bottom:2px}
+.penf.ms{color:var(--amber)} .penf.note,.penf.open{color:var(--violet)}
+.penna{font-style:normal;color:var(--violet);font-weight:700}
+.pensrc{margin-top:7px;font-size:.7rem;color:var(--mute);line-height:1.4}
+.penlink{margin-top:8px;background:var(--overlay);border:1px solid var(--line2);color:var(--cyan);border-radius:8px;padding:7px 11px;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer;min-height:36px}
+.penlink:active{transform:scale(.97)}
+.lib-toggle{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -338,6 +375,7 @@ main{padding-top:14px}
 <!-- Εξωτερικά δεδομένα (data/*.js). Η σειρά των domains δεν έχει σημασία (concat). -->
 <script src="data/core.js"></script>
 <script src="data/legal.js"></script>
+<script src="data/penalties.js"></script>
 <script src="data/domains/episodes.js"></script>
 <script src="data/domains/noise.js"></script>
 <script src="data/domains/dv.js"></script>
@@ -346,6 +384,7 @@ main{padding-top:14px}
 <script src="data/domains/minors.js"></script>
 <script src="data/domains/kok.js"></script>
 <script src="data/domains/planning.js"></script>
+<script src="data/domains/answers.js"></script>
 
 <script>
 (function(){
@@ -374,6 +413,23 @@ function norm(s){
   return t.replace(/ς/g,"σ").replace(/\s+/g," ").trim();
 }
 function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove("show")},2400)}
+function penMoney(a){
+  if(a==null)return null;
+  var f=function(n){return Number(n).toLocaleString("el-GR")};
+  if(typeof a==="number")return f(a)+" €";
+  if(Array.isArray(a))return a.map(f).join(" / ")+" €";
+  if(a.min!=null&&a.max!=null)return f(a.min)+"–"+f(a.max)+" €";
+  if(a.min!=null)return "≥ "+f(a.min)+" €";
+  if(a.max!=null)return "≤ "+f(a.max)+" €";
+  if(a.kapnistis!=null)return f(a.kapnistis)+" / "+f(a.ypeythynos)+" €";
+  return null;
+}
+function penDl(d){
+  if(!d||d.n==null)return null;
+  var u=d.eidos==="μήνες"?(d.n===1?"μήνα":"μήνες"):(d.n===1?"ημέρα":"ημέρες");
+  var q=d.eidos==="εργάσιμες"?" ΕΡΓΑΣΙΜΕΣ":(d.eidos==="ημερολογιακές"?" ΗΜΕΡΟΛΟΓΙΑΚΕΣ":"");
+  return esc(d.n+" "+u+q+(d.from?" από "+d.from:""));
+}
 function regimeLabel(r){return r==="autep"?"ΑΥΤΕΠΑΓΓΕΛΤΟ":r==="egklisi"?"ΕΓΚΛΗΣΗ":"ΠΡΟΣΤΙΜΟ"}
 function catLabel(k){var c=(META.categories||[]).filter(function(x){return x.key===k})[0];return c?c.label:k}
 function legalState(l){if(!l)return"missing";if(l.status==="verified"&&l.verbatim)return"verified";if(l.status==="bridge")return"bridge";return"pending"}
@@ -485,6 +541,14 @@ function buildCard(id){
   $("#cvTitle").textContent=c.title;
   var phases=resolvePhases(c),chk=getChk(id),body="";
   body+='<div class="desc">'+esc(c.teaser)+'</div>';
+  if(c.answer){
+    var a=c.answer,vc=a.v==="ΝΑΙ"?"yes":a.v==="ΟΧΙ"?"no":a.v==="ΕΞΑΡΤΑΤΑΙ"?"dep":a.v==="ΑΡΙΘΜΟΣ"?"num":a.v==="ΥΠΟΧΡΕΩΤΙΚΑ"?"must":"unk";
+    body+='<div class="ansbox '+vc+'"><div class="ansv">'+esc(a.v)+'</div><p class="ansl">'+esc(a.line)+'</p>';
+    if(a.disc)body+='<div class="ansz"><em>Ο ΟΡΟΣ ΠΟΥ ΤΟ ΑΛΛΑΖΕΙ</em><p>'+esc(a.disc)+'</p></div>';
+    if(a.notify)body+='<div class="ansz notify"><em>ΕΙΔΟΠΟΙΗΣΕ ΚΑΙ</em><p>'+esc(a.notify)+'</p></div>';
+    if(a.open&&a.open.length)body+='<div class="ansz open"><em>ΕΚΚΡΕΜΗ ΣΚΕΛΟΣ — ΔΕΝ ΤΟ ΚΛΕΙΝΩ</em><p>'+esc(a.open.join(" · "))+' — ενημέρωση ΑΥ / εισαγγελέα. Η ασφαλής διέξοδος δεν αναστέλλει υποχρεωτική ενέργεια.</p></div>';
+    body+='</div>';
+  }
   if(c.key)body+='<div class="keyact '+esc(c.key.type)+'" style="margin-bottom:16px"><span>'+esc(c.key.text)+'</span></div>';
   (c.warns||[]).forEach(function(w){body+='<div class="warn '+(w.type==="amber"?"amber":"")+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex:0 0 auto"><path d="M12 3l9 16H3l9-16z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>'+esc(w.text)+'</span></div>'});
   phases.forEach(function(ph,pi){
@@ -562,7 +626,7 @@ function validate(){
   CARDS.forEach(function(c){
     if(!c||!c.id)return;
     if(!Array.isArray(c.regime))out.push({t:"bad",m:c.id+": λείπει το πεδίο regime (πίνακας)."});
-    if(!Array.isArray(c.phases))out.push({t:"bad",m:c.id+": λείπει το πεδίο phases (πίνακας)."});
+    if(!Array.isArray(c.phases)&&!c.answer)out.push({t:"bad",m:c.id+": λείπει το πεδίο phases (πίνακας)."});
     (c.legal||[]).forEach(function(lid){if(!legalById[lid])out.push({t:"bad",m:c.id+" → άγνωστη παραπομπή άρθρου «"+lid+"»."})});
     (c.see||[]).forEach(function(sid){if(!cardById[sid])out.push({t:"warn",m:c.id+" → «Δες επίσης» προς ανύπαρκτη κάρτα «"+sid+"»."})});
     (c.phases||[]).forEach(function(p){if(p&&p.b&&!BLOCKS[p.b])out.push({t:"bad",m:c.id+" → άγνωστο block «"+p.b+"» στο core.js."})});
@@ -581,7 +645,56 @@ function buildLib(){
     '<button data-lib="law" class="'+(state.libMode==="law"?"on":"")+'">Νόμοι</button>'+
     '<button data-lib="cat" class="'+(state.libMode==="cat"?"on":"")+'">Κατηγορίες</button>'+
     '<button data-lib="status" class="'+(state.libMode==="status"?"on":"")+'">Κατάσταση</button>'+
-    '<button data-lib="gloss" class="'+(state.libMode==="gloss"?"on":"")+'">Γλωσσάρι</button></div>';
+    '<button data-lib="gloss" class="'+(state.libMode==="gloss"?"on":"")+'">Γλωσσάρι</button>'+
+    '<button data-lib="fines" class="'+(state.libMode==="fines"?"on":"")+'">Πρόστιμα</button>'+
+    '<button data-lib="poines" class="'+(state.libMode==="poines"?"on":"")+'">Ποινές</button>'+
+    '<button data-lib="open" class="'+(state.libMode==="open"?"on":"")+'">Μη επαλ.</button></div>';
+  if(state.libMode==="fines"||state.libMode==="poines"||state.libMode==="open"){
+    var FIN=window.MNIM_FINES||[],POI=window.MNIM_POINES||[],OPN=window.MNIM_OPEN||[],PM=window.MNIM_PENMETA||{};
+    var rows=state.libMode==="fines"?FIN:(state.libMode==="poines"?POI:OPN);
+    var q2=norm(state.libQuery);
+    body+='<div class="search" style="margin-bottom:10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="var(--mute)" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"/></svg><input id="libSearch" type="search" placeholder="Αναζήτηση περίπτωσης, άρθρου, αρχής…" value="'+esc(state.libQuery)+'" autocomplete="off" aria-label="Αναζήτηση πίνακα"></div>';
+    if(state.libMode==="poines"&&PM.monadesSimeiosi)body+='<div class="pending" style="margin-bottom:12px">'+esc(PM.monadesSimeiosi)+'</div>';
+    if(state.libMode==="open")body+='<div class="warn" style="margin-bottom:12px"><span>ΞΕΧΩΡΙΣΤΟ ΤΜΗΜΑ. Καμία από αυτές δεν μπαίνει σε κάρτα και καμία δεν αναμειγνύεται με τα επαληθευμένα. Κάθε μία έχει ορισμένη ασφαλή ενέργεια πεδίου.</span></div>';
+    var flt=rows.filter(function(r){
+      if(!q2)return true;
+      return norm([r.case,r.offense,r.refs,r.note,r.why,r.authority,r.source].join(" ")).indexOf(q2)>-1;
+    }).slice().sort(function(x,y){var a=norm(x.case||x.offense||""),b=norm(y.case||y.offense||"");return a<b?-1:a>b?1:0});
+    body+='<div class="cat-head" style="padding:0 0 8px"><h2>'+(state.libMode==="fines"?"Διοικητικά πρόστιμα":state.libMode==="poines"?"Ποινικές κυρώσεις":"Μη επαληθευμένα")+'</h2><span>'+flt.length+' / '+rows.length+'</span></div>';
+    if(!flt.length)body+='<div class="empty">Δεν βρέθηκε γραμμή με αυτά τα κριτήρια.</div>';
+    var lastL="";
+    flt.forEach(function(r){
+      var nm=r.case||r.offense||"",L=norm(nm).charAt(0);
+      if(L!==lastL){body+='<div class="subhead">'+esc(L)+'</div>';lastL=L}
+      var amt="—";
+      if(state.libMode==="fines"){amt=penMoney(r.amountEuro)||"—"}
+      else if(state.libMode==="poines"){amt=r.imerisiesMonades?("έως "+r.imerisiesMonades.max+" μ."):(penMoney(r.xrimatikiEuro)||"—")}
+      else amt="ΕΚΚΡΕΜΕΙ";
+      body+='<div class="penrow'+(state.libMode==="open"?" unk":"")+'"><div class="penh"><span class="penamt">'+esc(amt)+'</span><b>'+esc(nm)+'</b></div>';
+      if(state.libMode==="fines"){
+        if(r.per)body+='<div class="penf"><em>ΑΝΑ</em>'+esc(r.per)+'</div>';
+        body+='<div class="penf"><em>ΑΡΧΗ ΒΕΒΑΙΩΣΗΣ</em>'+esc(r.authority||"—")+'</div>';
+        body+='<div class="penf"><em>ΕΝΔΙΚΟ ΒΟΗΘΗΜΑ</em>'+(r.remedy?esc(r.remedy):'<i class="penna">ΔΕΝ ΕΧΕΙ ΕΠΑΛΗΘΕΥΤΕΙ</i>')+'</div>';
+        body+='<div class="penf"><em>ΠΡΟΘΕΣΜΙΑ</em>'+(penDl(r.deadline)||'<i class="penna">ΔΕΝ ΔΙΝΕΤΑΙ ΝΟΥΜΕΡΟ</i>')+'</div>';
+      }else if(state.libMode==="poines"){
+        body+='<div class="penf"><em>ΕΙΔΟΣ</em>'+esc(r.eidos||"—")+'</div>';
+        body+='<div class="penf"><em>ΦΥΛΑΚΙΣΗ / ΚΑΘΕΙΡΞΗ</em>'+esc(r.filakisi||"—")+'</div>';
+        var mu=r.imerisiesMonades?("έως "+r.imerisiesMonades.max+" μονάδες"+(r.imerisiesMonades.timiMonadasEuro?(" × "+r.imerisiesMonades.timiMonadasEuro.min+"–"+r.imerisiesMonades.timiMonadasEuro.max+" € (ρητό εύρος του νόμου)"):" — τιμή μονάδας ΔΕΝ δίνεται")):"ο νόμος δεν γράφει μονάδες";
+        body+='<div class="penf"><em>ΧΡΗΜΑΤΙΚΗ ΣΕ ΗΜΕΡΗΣΙΕΣ ΜΟΝΑΔΕΣ</em>'+esc(mu)+'</div>';
+        body+='<div class="penf"><em>ΧΡΗΜΑΤΙΚΗ ΣΕ ΕΥΡΩ (ΡΗΤΑ)</em>'+(penMoney(r.xrimatikiEuro)||"δεν δίνεται")+'</div>';
+        body+='<div class="penf"><em>ΔΙΩΞΗ</em>'+esc(r.dioxi||"—")+'</div>';
+      }else{
+        body+='<div class="penf"><em>ΓΙΑΤΙ</em>'+esc(r.why||"—")+'</div>';
+        body+='<div class="penf open"><em>ΑΣΦΑΛΗΣ ΕΝΕΡΓΕΙΑ ΠΕΔΙΟΥ</em>'+esc(r.fieldRule||"—")+'</div>';
+      }
+      if(state.libMode!=="open"&&r.adminMeasure)body+='<div class="penf ms"><em>ΔΙΟΙΚΗΤΙΚΟ ΜΕΤΡΟ</em>'+esc(r.adminMeasure)+'</div>';
+      if(r.note)body+='<div class="penf note"><em>ΕΠΙΦΥΛΑΞΗ</em>'+esc(r.note)+'</div>';
+      body+='<div class="pensrc">'+esc(r.source||r.sourceId||"—")+(r.refs?' · '+esc(r.refs):'')+'</div>';
+      if(r.legal&&legalById[r.legal])body+='<button class="penlink" data-art="'+esc(r.legal)+'">Άνοιγμα διάταξης</button>';
+      body+='</div>';
+    });
+    $("#libBody").innerHTML=body;return;
+  }
   if(state.libMode==="gloss"){
     var keys=Object.keys(GLOSS);
     body+='<div class="pending" style="margin-bottom:14px">Το γλωσσάρι είναι βοήθημα ορολογίας. Όπου λείπει επαληθευμένη διάταξη, το ίδιο το λήμμα το δηλώνει — μην αντλείς προθεσμίες από αυτό.</div>';
