@@ -1,11 +1,13 @@
-/* Μνημόνιο Τσέπης — Service Worker (mnim-v15)
+/* Μνημόνιο Τσέπης — Service Worker (mnim-v16)
    v10: κατηγορία Ζώα — κωδικοποιημένο ν.4830/2021 έως ν.5270/2026,
         Εγκ. ΥΠΕΣ 23/67430/23.12.2025, 80 κάρτες.
    v15: αμφιβολίες πεδίου σε data/answers.js (24 κελιά / 96 απαντήσεις, funnel — ΟΧΙ κάρτες),
         πίνακες προστίμων/ποινών (data/penalties.js), +54 καταχωρήσεις στο legal.js.
+   v16: ένα sticky topstack (κεφαλίδα+chips) — τέλος το μετρημένο top που άφηνε κενό
+        και έριχνε τα chips πάνω στις κάρτες. Τίτλοι καρτών δεν κόβονται (min-width:0).
    Διαχειρίζεται ΜΟΝΟ caches "mnim-*" — προστασία sibling apps στο ίδιο origin. */
 
-const CACHE_VERSION = "mnim-v15";
+const CACHE_VERSION = "mnim-v16";
 
 const CORE = ["./", "./index.html"];
 
