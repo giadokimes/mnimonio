@@ -293,6 +293,11 @@ main{padding-top:14px}
 .penlink{margin-top:8px;background:var(--overlay);border:1px solid var(--line2);color:var(--cyan);border-radius:8px;padding:7px 11px;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer;min-height:36px}
 .penlink:active{transform:scale(.97)}
 .lib-toggle{flex-wrap:wrap}
+
+.chip.ans{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.10);font-weight:800;letter-spacing:.06em}
+.chip.ans.on{background:var(--cyan);color:#04202a;border-color:var(--cyan)}
+.subhead.doubt{display:flex;align-items:center;gap:8px;color:var(--cyan);border-left:3px solid var(--cyan);padding-left:9px}
+.subhead.doubt i{font-style:normal;font-size:.62rem;letter-spacing:.14em;color:var(--mute);font-weight:700}
 </style>
 </head>
 <body>
@@ -448,7 +453,9 @@ function measure(){
 function renderChips(scrollToActive){
   var counts={all:CARDS.length};
   META.categories.forEach(function(c){counts[c.key]=CARDS.filter(function(x){return x&&x.cat===c.key}).length});
-  var html='<button class="chip'+(state.cat==="all"?" on":"")+'" data-cat="all">Όλα <span class="n">'+counts.all+'</span></button>';
+  var ansN=CARDS.filter(function(c){return c&&c.answer}).length;
+  var html='<button class="chip ans'+(state.cat==="__ans"?" on":"")+'" data-cat="__ans">ΑΜΦΙΒΟΛΙΕΣ <span class="n">'+ansN+'</span></button>'+
+    '<button class="chip'+(state.cat==="all"?" on":"")+'" data-cat="all">Όλα <span class="n">'+counts.all+'</span></button>';
   META.categories.slice().sort(function(a,b){return a.order-b.order}).forEach(function(c){
     html+='<button class="chip'+(state.cat===c.key?" on":"")+'" data-cat="'+esc(c.key)+'">'+esc(c.label)+' <span class="n">'+(counts[c.key]||0)+'</span></button>';
   });
@@ -489,7 +496,7 @@ function renderList(){
       if(!items.length)html+='<div class="empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.6"/></svg>Δεν βρέθηκε κάτι. Δοκίμασε άλλη λέξη ή αριθμό άρθρου (π.χ. καυγάς, δάγκωμα, 308).</div>';
       else items.forEach(function(c){html+=cardHTML(c)});
     }else{
-      var label=state.cat==="all"?"Όλα τα σενάρια":catLabel(state.cat);
+      var label=state.cat==="all"?"Όλα τα σενάρια":state.cat==="__ans"?"Αμφιβολίες πεδίου":catLabel(state.cat);
       html+='<div class="cat-head"><h2>'+esc(label)+'</h2><span>'+items.length+' κάρτες</span></div>';
       var groups={},order=[];
       items.forEach(function(c){var s=c.sub||"Γενικά";if(!groups[s]){groups[s]=[];order.push(s)}groups[s].push(c)});
@@ -585,7 +592,7 @@ function buildCard(id){
     c.see.forEach(function(sid){var sc=cardById[sid];if(sc)seeHtml+='<button data-card="'+esc(sid)+'">'+esc(sc.title)+'</button>'});
     if(seeHtml)body+='<div class="sec-t">Δες επίσης</div><div class="seealso">'+seeHtml+'</div>';
   }
-  body+='<button class="resetbtn" id="resetChk">Νέο συμβάν — μηδενισμός checklist</button>';
+  if(!c.answer)body+='<button class="resetbtn" id="resetChk">Νέο συμβάν — μηδενισμός checklist</button>';
   body+='<div class="meta-line"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Επαλήθευση: '+(c.verified?'<b class="vd">'+esc(c.verified)+'</b>':'<b class="nv">ΜΗ ΕΠΑΛΗΘΕΥΜΕΝΟ</b>')+' · Δεδομένα: '+esc(META.dataVersion||"—")+'</div>';
   body+='<div class="disc-badge">Ενδεικτικό βοήθημα μνήμης — όχι νομική συμβουλή ούτε επίσημη οδηγία. Σε αμφιβολία → Αξ. Υπηρεσίας / Εισαγγελέας Υπηρεσίας.</div>';
   $("#cvBody").innerHTML=body;
@@ -814,7 +821,7 @@ function applyHash(){
   var m=/^cat=([a-z0-9_-]+)$/i.exec(h);
   if(m){
     var key=m[1];
-    var exists=key==="all"||META.categories.some(function(c){return c.key===key});
+    var exists=key==="all"||key==="__ans"||META.categories.some(function(c){return c.key===key});
     if(exists){state.cat=key;LS.set("cat",key);renderChips(true);renderList()}
   }
 }
