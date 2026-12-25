@@ -118,3 +118,55 @@
 Τα αρχεία στο `sources` είναι ΠΗΓΕΣ, όχι βάση. Κάθε διάταξη επαληθεύεται με
 ανάγνωση ολόκληρου του κειμένου πριν μπει στη βάση — ποτέ από απόσπασμα,
 ποτέ από μνήμη, ποτέ από ακατέργαστη εξαγωγή.
+
+
+---
+
+# ΕΝΗΜΕΡΩΣΗ 25.12.2026 — ΝΕΕΣ ΠΗΓΕΣ ΚΑΙ ΜΕΘΟΔΟΙ
+
+Η ΠΛΗΡΗΣ και ΕΓΚΥΡΗ λιστα ειναι η ΕΝΟΤΗΤΑ 37.8 του EREYNA_2026-12-25.md.
+Εδω μονο τα κρισιμα, για γρηγορη ανακτηση.
+
+## ΝΕΕΣ ΙΚΑΝΟΤΗΤΕΣ
+1. GitHub GIT/BLOBS API για αρχεια >1 MB. Το /contents δινει encoding:"none" και κενο content.
+   Λυση: /contents -> sha -> /git/blobs/{sha} -> base64. Ξεκλειδωνει ΟΛΑ τα μεγαλα .txt του sources.
+2. ΑΠΟΚΩΔΙΚΟΠΟΙΗΣΗ ΦΕΚ με γραμματοσειρα MSTT (Α 237/2003, Α 284/2002, Β 4177/2019).
+   Δεν ειναι σαρωση, ειναι μονοαλφαβητικη αντικατασταση. Οι μετατροπες codepage ΔΕΝ δουλευουν.
+   Λυση: πινακας αντιστοιχισης απο γνωστο plaintext του ιδιου ΦΕΚ (επικεφαλιδα/τιτλος).
+   ΠΕΡΙΟΡΙΣΜΟΣ: ρ και ζ εξάγονται στον ιδιο χαρακτήρα U+00E6. Απαιτει παντα δευτερη πηγη.
+3. Το api.et.gr/apiFEK και apiLAW ΔΟΥΛΕΥΟΥΝ για 2024, 2025, 2026.
+   Το προβλημα ειναι το ΜΕΓΕΘΟΣ: Α 64/2026 = 26,8 MB -> timeout 20 sec.
+   Δουλευουν: 1/2025/133 (1,08 MB), 1/2026/9 (667 KB), apiLAW/1/2026/5344 (1,13 MB),
+   2/2025/4218 (728 KB), 1/2024/161 (853 KB), 1/2016/230 (1,79 MB).
+4. Καθρεφτης ΦΕΚ σε Azure blob (πιανει και 2025-2026):
+   https://ia37rg02wpsa01.blob.core.windows.net/fek/{ΤΤ}/{ΕΕΕΕ}/{ΕΕΕΕ}{ΤΤ}{ΑΑΑΑΑΑ}.pdf
+   ΑΠΑΡΑΙΤΗΤΑ: πληρες browser User-Agent ΚΑΙ Referer: https://www.et.gr/. Χωριαυτα -> 404.
+
+## ΝΕΕΣ ΠΗΓΕΣ ΠΟΥ ΔΟΥΛΕΨΑΝ
+- elinyae.gr/sites/default/files/2019-07/46a_79.1248247803109.pdf -> ΠΔ 180/1979 ΟΛΟΚΛΗΡΟ (κειμενο)
+- elinyae.gr/sites/default/files/2019-07/593-85.1112537156725.pdf -> Α5/3010/1985 ΟΛΟΚΛΗΡΗ
+  Ο elinyae ειναι ο ΚΥΡΙΟΣ ΔΡΟΜΟΣ για τα «σαρωμενα» ΦΕΚ του 1979-1985.
+- pet.gov.gr/helpfiles/emzs-policy-new/img/files/4830-2021-nomos-zoa-syntrofias.pdf -> ΕΠΙΣΗΜΟ ΦΕΚ ζωων
+- monemvasia.gov.gr/wp-content/uploads/2022/10/dioik.Kirwseis.pdf -> πινακας 46 γραμμων ζωων
+- thessaloniki.gr/wp-content/uploads/2018/01/Syntelestis_megethous.pdf -> συντελεστες μεγεθους ΚΥΕ
+- ministryofjustice.gr/wp-content/uploads/2019/08/54aNomos_Ν.-3904.pdf -> ΦΕΚ Α 218/2010
+- gslegal.gov.gr/wp-content/uploads/2026/07/Κωδικοποίηση-ν.4442-2016.docx.pdf
+  ΕΠΙΣΗΜΗ κωδικοποιηση. 403 σε requests, ΔΟΥΛΕΥΕΙ μεσω web_extractor.
+- ependyseis.mindev.gov.gr/uploads/photos/n-5297-2026.pdf -> καθηρεφτης ΥΠ. Αναπτυξης
+- mitos.gov.gr ΔΔ 100201 και gov.gr/el/services/1000866 -> επισημες διαδικασιες με ημερομηνιες
+- nomosfek.gr/laws/{ν}/{ετος}/articles/{α}?type=1 -> ΙΣΤΟΡΙΚΟ ΕΚΔΟΣΕΩΝ με ημερομηνιες
+- taxheaven.gr/circulars/{id} και /law/{ν}/{ετος}/arthro/{α} -> ΔΩΡΕΑΝ για παλιους νομους
+- zoosos.gr, policenet.gr/forum, diagnovet.gr, iprights.gr, taxlive.gr
+- hellenicparliament.gr/UserFiles/... -> επισημες απαντησεις Υπουργειων (επιπεδο 2)
+- kodiko.gr και forin.gr -> ΠΛΗΡΗΣ Πινακας Περιεχομενων χωρις συνδρομη
+- lawspot.gr -> ΔΟΥΛΕΥΕΙ μεσω web_extractor, ΔΙΑΛΕΙΠΟΝΤΑ, θελει RETRY
+
+## ΝΕΕΣ ΑΠΟΤΥΧΙΕΣ
+- taxheaven: ΚΠΔ 4620/2019 και ν.4830/2021 -> ΣΥΝΔΡΟΜΗΤΙΚΟ (100 ευρω/ετος)
+- oenet.gr, dimosnet.gr -> συνδρομη/κωδικοι
+- astynomia.gr/file/2022-12-28122022odigos_dioik_praksewn.pdf -> 404
+- gslegal.gov.gr μεσω requests -> 403
+- raw.githubusercontent.com μεσω code_interpreter για >1 MB -> timeout (λυση: git/blobs)
+- web_extractor σε μεγαλα PDF/txt -> επιστρεφει ΜΟΝΟ την αρχη
+- Τα /tmp αρχεια ΔΕΝ διατηρουνται αξιοπιστα μεταξυ κλησεων. Κατεβασε ΚΑΙ τυπωσε στην ΙΔΙΑ κληση.
+- Το code_interpreter πεφτει διαλειποντα. Οταν πεσει -> web_extractor ΑΜΕΣΩΣ, και το αντιστροφο.
