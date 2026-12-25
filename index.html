@@ -774,6 +774,138 @@ function buildLib(){
   }
   $("#libBody").innerHTML=body;
 }
+
+/* ===== ΑΜΦΙΒΟΛΙΕΣ ΠΕΔΙΟΥ — funnel μέσα στο υπάρχον stack ===== */
+function AN(){return window.MNIM_ANSWERS||{scenes:[],doubts:[],cells:{},dich:[],traps:[]}}
+function anLvl(o){
+  if(o.lvl)return o.lvl;
+  var ids=o.legal||[],ok=false,st="ok";
+  if(!ids.length)return "unk";
+  ids.forEach(function(id){var l=legalById[id];
+    if(!l){st="unk";return}
+    ok=true;
+    if(legalState(l)!=="verified"||!l.verified){if(st==="ok")st="part"}
+  });
+  if(!ok)return "unk";
+  if(o.open&&o.open.length&&st==="ok")st="part";
+  return st;
+}
+function anLvlTxt(s){return s==="ok"?"ΠΛΗΡΗΣ ΒΑΣΗ":s==="part"?"ΜΕ ΕΠΙΦΥΛΑΞΗ":"ΜΗ ΕΠΑΛΗΘΕΥΜΕΝΟ"}
+function anDot(s){return s==="ok"?"●":s==="part"?"◐":"○"}
+function anVc(v){return v==="ΝΑΙ"?"yes":v==="ΟΧΙ"?"no":v==="ΕΞΑΡΤΑΤΑΙ"?"dep":v==="ΑΡΙΘΜΟΣ"?"num":v==="ΥΠΟΧΡΕΩΤΙΚΑ"?"must":"unk"}
+function anPins(){return LS.get("anspins",[])}
+function anPin(k){var p=anPins(),i=p.indexOf(k);if(i>-1)p.splice(i,1);else{p.unshift(k);p=p.slice(0,8)}LS.set("anspins",p);return p.indexOf(k)>-1}
+function anOpenBox(op){
+  if(!op||!op.length)return "";
+  var O=window.MNIM_OPEN||[],s='<div class="anz open"><em>ΕΚΚΡΕΜΗ ΣΚΕΛΟΣ — ΔΕΝ ΤΟ ΚΛΕΙΝΩ</em>';
+  op.forEach(function(id){
+    var e=null;O.forEach(function(x){if(x.id===id)e=x});
+    if(e)s+='<p><b>'+esc(e.case)+'</b><br>'+esc(e.fieldRule||e.why||"")+'</p>';
+    else if(id==="A0.2")s+='<p><b>ΠΚ 2 — επιεικέστερος νόμος.</b> Δεν έχει διαβαστεί. Για πράξη ΠΡΙΝ από αλλαγή διάταξης δεν εφαρμόζουμε μόνοι μας την παλαιότερη μορφή. Ακριβής χρόνος πράξης στην καταγραφή, ενημέρωση εισαγγελέα.</p>';
+    else if(id==="A0.3")s+='<p><b>Λοιποί όροι σύλληψης.</b> Η έγκληση είναι ΑΝΑΓΚΑΙΑ ΟΧΙ ΙΚΑΝΗ (ΚΠΔ 242, 275, 278). Ενημέρωση ΑΥ / εισαγγελέα πριν τη σύλληψη.</p>';
+    else s+='<p>'+esc(id)+'</p>';
+  });
+  return s+'</div>';
+}
+function anLegalBtns(ids){
+  var s="";
+  (ids||[]).forEach(function(id){var l=legalById[id];if(!l)return;
+    s+='<button class="legal-item" data-art="'+esc(id)+'"><span class="li-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 5a2 2 0 012-2h12v18H6a2 2 0 01-2-2V5z" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v18" stroke="currentColor" stroke-width="1.4"/></svg></span><span class="li-t"><b>'+esc(l.art)+' — '+esc(l.title)+stateTag(legalState(l))+'</b><span>'+esc(l.law)+'</span></span></button>';
+  });
+  return s;
+}
+function anAnswer(o,key,sc){
+  var lv=anLvl(o),s="";
+  s+='<div class="ansbox '+anVc(o.v)+'"><div class="ansv">'+esc(o.v)+'</div><p class="ansl">'+esc(o.line)+'</p>';
+  s+='<div class="anbadge '+lv+'">'+anDot(lv)+' '+anLvlTxt(lv)+'</div>';
+  if(o.disc)s+='<div class="anz"><em>Ο ΟΡΟΣ ΠΟΥ ΤΟ ΑΛΛΑΖΕΙ</em><p>'+esc(o.disc)+'</p></div>';
+  if(o.limit)s+='<div class="anz limit"><em>ΟΡΙΟ</em><p>'+esc(o.limit)+'</p></div>';
+  if(o.notify)s+='<div class="anz notify"><em>ΕΙΔΟΠΟΙΗΣΕ ΚΑΙ</em><p>'+esc(o.notify)+'</p></div>';
+  s+=anOpenBox(o.open)+'</div>';
+  if(key){
+    var on=anPins().indexOf(key)>-1;
+    s+='<div class="anrel"><button data-anpin="'+esc(key)+'">'+(on?"★ ΚΑΡΦΙΤΣΩΜΕΝΟ":"☆ ΚΑΡΦΙΤΣΩΣΕ")+'</button>';
+    var c=AN().cells[sc.scene+"|"+sc.doubt];
+    if(c)c.opts.forEach(function(x,i){if(i!==sc.opt)s+='<button data-anopt="'+i+'">'+esc(x.label)+'</button>'});
+    s+='</div>';
+  }
+  if((o.legal||[]).length){s+='<div class="sec-t">Η ΒΑΣΗ</div>'+anLegalBtns(o.legal)}
+  else{s+='<div class="sec-t">Η ΒΑΣΗ</div><div class="pending">Δεν έχει συνδεθεί επαληθευμένη διάταξη. Ακολούθησε τις οδηγίες της Υπηρεσίας.</div>'}
+  return s;
+}
+function buildAns(sc){
+  var A=AN(),body="",trail="";
+  $("#anTitle").textContent="Αμφιβολίες πεδίου";
+  if(sc.traps){
+    trail='<button class="anstep" data-anstep="home">‹ Αμφιβολίες</button><b>ΝΟΜΙΖΩ ΟΤΙ…</b>';
+    body+='<div class="anq">Νομίζω ότι… — τι ισχύει σήμερα</div>';
+    (A.traps||[]).forEach(function(t){
+      body+='<div class="antcard"><h4>'+esc(t.q)+'</h4><p><span class="anno">ΟΧΙ</span> — '+esc(t.x)+'</p>'+anOpenBox(t.open)+anLegalBtns(t.legal)+'</div>';
+    });
+  }else if(sc.dich){
+    var d=null;(A.dich||[]).forEach(function(x){if(x.id===sc.dich)d=x});
+    trail='<button class="anstep" data-anstep="home">‹ Αμφιβολίες</button><b>ΔΙΧΑΣΜΟΣ</b>';
+    if(d){
+      body+='<div class="anq">'+esc(d.t)+'</div><div class="andich">';
+      body+='<div class="anband a"><em>ΑΝ…</em><b>'+esc(d.a.when)+'</b><p>'+esc(d.a.then)+'</p></div>';
+      body+='<div class="anband b"><em>ΑΝ…</em><b>'+esc(d.b.when)+'</b><p>'+esc(d.b.then)+'</p></div></div>';
+      body+=anOpenBox(d.open);
+      if(d.cell)body+='<div class="anrel"><button data-ancell="'+esc(d.cell)+'">ΑΝΟΙΓΕ ΣΤΟΝ ΣΥΝΘΕΤΗ</button></div>';
+      body+='<div class="sec-t">Η ΒΑΣΗ</div>'+anLegalBtns(d.legal);
+    }
+  }else if(!sc.scene){
+    trail='<b>ΤΙ ΕΧΩ ΜΠΡΟΣΤΑ ΜΟΥ</b>';
+    body+='<div class="angrid">';
+    (A.scenes||[]).forEach(function(s,i){
+      var n=0;(A.doubts||[]).forEach(function(d){var c=A.cells[s[0]+"|"+d[0]];if(c)n+=c.opts.length});
+      body+='<button class="antile c'+(i%6)+'" data-anscene="'+esc(s[0])+'"><u>'+n+'</u><b>'+esc(s[1])+'</b><i>'+esc(s[2])+'</i></button>';
+    });
+    body+='</div>';
+    var pins=anPins();
+    if(pins.length){
+      body+='<div class="sec-t">ΚΑΡΦΙΤΣΩΜΕΝΑ</div><div class="anrel">';
+      pins.forEach(function(k){var p=k.split("|"),c=A.cells[p[0]+"|"+p[1]];if(!c)return;var o=c.opts[+p[2]];if(!o)return;
+        body+='<button data-anjump="'+esc(k)+'">★ '+esc(o.label)+'</button>'});
+      body+='</div>';
+    }
+    body+='<div class="sec-t">ΕΤΟΙΜΟΙ ΔΙΧΑΣΜΟΙ — ΕΝΑ TAP</div>';
+    (A.dich||[]).forEach(function(d){
+      body+='<div class="andich mini"><button class="andich-h" data-andich="'+esc(d.id)+'">'+esc(d.t)+'<span>▸</span></button></div>';
+    });
+    body+='<div class="anrel" style="margin-top:14px"><button data-antraps="1">ΝΟΜΙΖΩ ΟΤΙ… ('+(A.traps||[]).length+' παγίδες)</button></div>';
+    body+='<div class="disc-badge">Βοηθητικό, όχι οδηγός. Κάθε απάντηση δίνει τον όρο που αλλάζει την κρίση. Σε αμφιβολία → Αξ. Υπηρεσίας / Εισαγγελέας.</div>';
+  }else if(!sc.doubt){
+    trail='<button class="anstep" data-anstep="home">‹ Σκηνές</button><b>'+esc(anSceneName(sc.scene))+'</b>';
+    body+='<div class="anq">'+esc(anSceneName(sc.scene))+' — τι σε απασχολεί;</div><div class="angrid">';
+    (A.doubts||[]).forEach(function(d){
+      var c=A.cells[sc.scene+"|"+d[0]];
+      body+='<button class="antile d" data-andoubt="'+esc(d[0])+'"><u>'+(c?c.opts.length:0)+'</u><b>'+esc(d[1])+'</b><i>'+esc(d[2])+'</i></button>';
+    });
+    body+='</div><div class="disc-badge">Ίδιες θέσεις σε κάθε σκηνή. Διαλέγεις το είδος της αμφιβολίας, όχι το άρθρο.</div>';
+  }else if(sc.opt==null){
+    var c=A.cells[sc.scene+"|"+sc.doubt];
+    trail='<button class="anstep" data-anstep="home">‹ Σκηνές</button><button class="anstep" data-anstep="scene">'+esc(anSceneName(sc.scene))+'</button><b>'+esc(anDoubtName(sc.doubt))+'</b>';
+    if(!c){body+='<div class="pending">Δεν υπάρχει επαληθευμένο περιεχόμενο για αυτόν τον συνδυασμό. Ασφαλής ενέργεια: καταγραφή, ενημέρωση ΑΥ / εισαγγελέα, αναμονή οδηγιών. Δεν αναστέλλουμε υποχρεωτική ενέργεια.</div>'}
+    else{
+      body+='<div class="anq">'+esc(c.q)+'</div><div class="anopts">';
+      c.opts.forEach(function(o,i){var lv=anLvl(o);
+        body+='<button class="anopt" data-anopt="'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+esc(o.label)+'</span><span class="dot '+lv+'">'+anDot(lv)+'</span></button>'});
+      body+='</div><div class="disc-badge">● πλήρης βάση · ◐ με επιφύλαξη · ○ μη επαληθευμένο</div>';
+    }
+  }else{
+    var c2=A.cells[sc.scene+"|"+sc.doubt],o2=c2&&c2.opts[sc.opt];
+    trail='<button class="anstep" data-anstep="home">‹ Σκηνές</button><button class="anstep" data-anstep="scene">'+esc(anSceneName(sc.scene))+'</button><button class="anstep" data-anstep="doubt">'+esc(anDoubtName(sc.doubt))+'</button>';
+    body+=o2?anAnswer(o2,sc.scene+"|"+sc.doubt+"|"+sc.opt,sc):'<div class="pending">Δεν βρέθηκε η απάντηση.</div>';
+  }
+  $("#anTrail").innerHTML=trail;
+  $("#anBody").innerHTML=body;
+}
+function anSceneName(k){var r=k;(AN().scenes||[]).forEach(function(s){if(s[0]===k)r=s[1]});return r}
+function anDoubtName(k){var r=k;(AN().doubts||[]).forEach(function(d){if(d[0]===k)r=d[1]});return r}
+function anTop(){return stack.length&&stack[stack.length-1].type==="ans"?stack[stack.length-1]:null}
+function anRe(){var s=anTop();if(!s)return;buildAns(s);$("#ansView").scrollTop=0}
+function openAns(el){if(!stack.length)focusReturn=el||null;pushScreen({type:"ans",scene:null,doubt:null,opt:null,scroll:0})}
+
 var VIEW={card:"cardView",art:"artView",lib:"libView",ans:"ansView"};
 function hideAll(){
   ["cardView","libView","artView","ansView"].forEach(function(v){var e=$("#"+v);e.classList.remove("open");e.setAttribute("aria-hidden","true")});
@@ -828,6 +960,30 @@ function applyHash(){
 }
 document.addEventListener("click",function(e){
   var t=e.target;
+  var an=e.target.closest("[data-ans]");
+  if(an){openAns(an);return}
+  var asc=e.target.closest("[data-anscene]");
+  if(asc){var s=anTop();if(s){s.scene=asc.dataset.anscene;s.doubt=null;s.opt=null;anRe()}return}
+  var adt=e.target.closest("[data-andoubt]");
+  if(adt){var s2=anTop();if(s2){s2.doubt=adt.dataset.andoubt;s2.opt=null;anRe()}return}
+  var aop=e.target.closest("[data-anopt]");
+  if(aop){var s3=anTop();if(s3){s3.opt=+aop.dataset.anopt;anRe()}return}
+  var ast=e.target.closest("[data-anstep]");
+  if(ast){var s4=anTop();if(s4){var w=ast.dataset.anstep;
+    if(w==="home"){s4.scene=null;s4.doubt=null;s4.opt=null;s4.dich=null;s4.traps=null}
+    else if(w==="scene"){s4.doubt=null;s4.opt=null}
+    else if(w==="doubt"){s4.opt=null}
+    anRe()}return}
+  var adi=e.target.closest("[data-andich]");
+  if(adi){var s5=anTop();if(s5){s5.dich=adi.dataset.andich;s5.traps=null;anRe()}return}
+  var atr=e.target.closest("[data-antraps]");
+  if(atr){var s6=anTop();if(s6){s6.traps=1;s6.dich=null;anRe()}return}
+  var acl=e.target.closest("[data-ancell]");
+  if(acl){var p=acl.dataset.ancell.split("|"),s7=anTop();if(s7){s7.scene=p[0];s7.doubt=p[1];s7.opt=null;s7.dich=null;s7.traps=null;anRe()}return}
+  var ajm=e.target.closest("[data-anjump]");
+  if(ajm){var q=ajm.dataset.anjump.split("|"),s8=anTop();if(s8){s8.scene=q[0];s8.doubt=q[1];s8.opt=+q[2];s8.dich=null;s8.traps=null;anRe()}return}
+  var apn=e.target.closest("[data-anpin]");
+  if(apn){var on=anPin(apn.dataset.anpin);toast(on?"Καρφιτσώθηκε":"Ξεκαρφιτσώθηκε");anRe();return}
   var chip=t.closest("[data-cat]");
   if(chip){
     state.cat=chip.dataset.cat;LS.set("cat",state.cat);
