@@ -266,6 +266,10 @@
     n.style.setProperty("--mnc-cat",CAT[c.cat]||"#2d4270");
     n.removeAttribute("data-card");
     n.setAttribute("data-mnc",c.id);
+    n.setAttribute("tabindex","0");
+    n.setAttribute("role","button");
+    n.setAttribute("aria-expanded","false");
+    n.setAttribute("aria-label",c.title);
     n.innerHTML='<span class="sev" style="background:'+severity(c)+'"></span>'+
       '<div class="cnt"><div class="nm">'+esc(c.title)+regs+'</div>'+
       (art?'<div class="art">'+esc(art)+'</div>':'')+
@@ -309,11 +313,25 @@
     var tg=t.closest(".mnc .tg"), card2=t.closest(".mnc");
     if(card2&&(tg||!t.closest("button"))){
       card2.classList.toggle("open");
+      var op=card2.classList.contains("open");
+      card2.setAttribute("aria-expanded",op?"true":"false");
       var b=card2.querySelector(".tg");
-      if(b) b.textContent=card2.classList.contains("open")?"▾ Κλείσε":"▸ Άνοιξε την ουσία";
+      if(b) b.textContent=op?"▾ Κλείσε":"▸ Άνοιξε την ουσία";
       e.stopPropagation(); e.preventDefault();
     }
   },true);
+
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"&&e.key!==" "&&e.key!=="Spacebar") return;
+    var t=e.target;
+    if(!t||!t.classList||!t.classList.contains("mnc")) return;
+    e.preventDefault();
+    t.classList.toggle("open");
+    var op=t.classList.contains("open");
+    t.setAttribute("aria-expanded",op?"true":"false");
+    var b=t.querySelector(".tg");
+    if(b) b.textContent=op?"▾ Κλείσε":"▸ Άνοιξε την ουσία";
+  });
 
   function boot(){
     inject(); paint();
