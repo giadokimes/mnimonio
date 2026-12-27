@@ -279,7 +279,33 @@
       '<button class="fav'+(on?" on":"")+'" type="button" aria-label="Καρφίτσωμα">'+(on?"★":"☆")+'</button>';
   }
 
+  function inView(el){
+    var r=el.getBoundingClientRect(), vh=window.innerHeight||document.documentElement.clientHeight;
+    return r.bottom>-120 && r.top<vh+120;
+  }
+  var paintQueued=false;
   function paint(){
+    maps();
+    var list=document.getElementById("list");
+    if(!list) return;
+    var nodes=list.querySelectorAll(".card[data-card], .mnc[data-mnc]");
+    for(var k=0;k<nodes.length;k++){
+      var n=nodes[k];
+      if(!inView(n)) continue;
+      var id=n.getAttribute("data-mnc")||n.getAttribute("data-card");
+      var cc=CM[id]; if(!cc) continue;
+      if(n.classList.contains("mnc")){
+        var fav=n.querySelector(".fav");
+        if(fav){ var on=pins().indexOf(id)>-1; fav.classList.toggle("on",on); fav.textContent=on?"★":"☆"; }
+        continue;
+      }
+      build(n,cc);
+    }
+    paintQueued=false;
+  }
+  function queuePaint(){ if(paintQueued) return; paintQueued=true; requestAnimationFrame(paint); }
+  /* legacy no-op kept for any external caller */
+  function _paintAll(){
     maps();
     var list=document.getElementById("list");
     if(!list) return;
@@ -294,6 +320,7 @@
       build(n,c);
     });
   }
+  /* alias: callers use paint(); we repoint below */
 
   document.addEventListener("click",function(e){
     var t=e.target;
@@ -335,8 +362,10 @@
 
   function boot(){
     inject(); paint();
+    window.addEventListener("scroll",queuePaint,{passive:true});
+    window.addEventListener("resize",queuePaint,{passive:true});
     var list=document.getElementById("list");
-    if(list) new MutationObserver(paint).observe(list,{childList:true,subtree:true});
+    if(list) new MutationObserver(queuePaint).observe(list,{childList:true,subtree:true});
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
   else boot();
