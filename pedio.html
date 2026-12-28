@@ -28,6 +28,12 @@ details p{padding-bottom:14px;white-space:pre-line}
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:var(--bg);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 .nav>*{flex:1;text-align:center!important;min-height:60px;display:flex;align-items:center;justify-content:center}
 .nav a{background:var(--must);color:#fff}.nav a.r{background:var(--no)}
+h2{font-size:15px;color:var(--mute);margin-top:8px}
+input{font:inherit;width:100%;min-height:52px;padding:0 14px;border-radius:10px;border:2px solid var(--mute);background:var(--bg);color:var(--fg)}
+.row>summary{display:block;padding:10px 0;font-weight:400}
+.row small{display:block;font-size:13px;color:var(--mute)}
+.row strong{display:block;font-size:22px;line-height:1.25}
+.row em{font-style:normal;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
@@ -36,63 +42,45 @@ details p{padding-bottom:14px;white-space:pre-line}
 <button id="back">Πίσω</button>
 <a href="tel:2310029460">ΑΥ</a><a class="r" href="tel:166">166</a><a class="r" href="tel:100">100</a>
 </nav>
-<script src="data/core.js"></script>
 <script src="data/legal.js"></script>
-<script src="data/answers.js"></script>
+<script src="data/penalties.js"></script>
 <script>
-var A=window.MNIM_ANSWERS,L={},path=[];
-(window.MNIM_LEGAL||[]).forEach(function(l){L[l.id]=l});
-function e(s){return String(s||"").replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
-function btn(go,html){return '<button data-go="'+e(go)+'">'+html+'</button>'}
-function box(t,x,r){return x?'<div class="box'+(r?" r":"")+'"><b>'+t+'</b>'+e(x)+'</div>':""}
-function more(t,x){return x?'<details><summary>'+t+'</summary><p>'+e(x)+'</p></details>':""}
-function open_(ids){return(ids||[]).map(function(id){
-  var o=(window.MNIM_OPEN||[]).filter(function(x){return x.id===id})[0];
-  var t=o?o.case+"\n"+(o.fieldRule||o.why||""):id==="A0.2"?"ΠΚ 2 (επιεικέστερος νόμος): δεν έχει διαβαστεί. Κατέγραψε τον ακριβή χρόνο πράξης και ενημέρωσε εισαγγελέα.":id==="A0.3"?"Η έγκληση είναι αναγκαία, όχι ικανή (ΚΠΔ 242, 275, 278). Ενημέρωση ΑΥ / εισαγγελέα πριν τη σύλληψη.":id;
-  return box("Εκκρεμές σκέλος",t,1)}).join("")}
-function ok(l){return l&&l.status==="verified"&&l.verbatim&&l.verified}
-function law(ids){
-  if(!(ids||[]).length)return box("Χωρίς επαληθευμένη διάταξη","Ακολούθησε τις οδηγίες της Υπηρεσίας.",1);
-  return ids.map(function(id){var l=L[id];if(!l)return box("Λείπει η διάταξη",id,1);
-    return more(e(l.art)+(ok(l)?"":" (μη επαληθευμένο)"),l.verbatim||l.plain)}).join("")}
-function answer(o){
-  var ids=o.legal||[],lv=o.lvl||(ids.length&&ids.every(function(i){return ok(L[i])})&&!(o.open||[]).length?"ok":"part");
-  return '<div class="v '+e(o.v)+'">'+e(o.v)+'</div>'
-   +(lv==="ok"?"":box(lv==="part"?"Με επιφύλαξη":"Μη επαληθευμένο","Έλεγξε τη βάση πριν ενεργήσεις.",1))
-   +'<p class="line">'+e(o.line)+'</p>'+box("Προσοχή",o.disc)+open_(o.open)
-   +more("Όριο",o.limit)+more("Ειδοποίησε",o.notify)+law(ids)}
-function show(){
-  var p=path,h="",k=p[0],c;
-  if(!k){
-    h=btn("traps","Νομίζω ότι… (συχνές παγίδες)")+(A.dich||[]).map(function(d,i){return btn("dich|"+i,e(d.t))}).join("")
-     +'<a href="index.html">Όλες οι κάρτες και αναζήτηση</a><h1>Τι έχεις μπροστά σου;</h1><div class="grid">'
-     +A.scenes.map(function(s){return btn("s|"+s[0],e(s[1])+"<small>"+e(s[2])+"</small>")}).join("")+"</div>";
-  }else if(k==="traps"){
-    h=(A.traps||[]).map(function(t){return '<details><summary>'+e(t.q)+'</summary><p><b>ΟΧΙ.</b> '+e(t.x)+'</p>'+open_(t.open)+law(t.legal)+'</details>'}).join("");
-  }else if(k==="dich"){
-    var d=A.dich[p[1]];
-    h="<h1>"+e(d.t)+"</h1>"+[d.a,d.b].map(function(x){return box("Αν "+e(x.when),x.then)}).join("")+open_(d.open)+law(d.legal);
-  }else if(p.length<4){
-    var sc=p[1],db=p[2]||"piano";c=A.cells[sc+"|"+db];
-    h=(c?"<h1>"+e(c.q)+"</h1>"+c.opts.map(function(o,i){return btn("o|"+sc+"|"+db+"|"+i,e(o.label))}).join("")
-        :box("Χωρίς επαληθευμένο περιεχόμενο","Καταγραφή, ενημέρωση ΑΥ / εισαγγελέα, αναμονή οδηγιών. Δεν αναστέλλεται υποχρεωτική ενέργεια.",1))
-     +'<div class="grid">'+A.doubts.map(function(x){return '<button data-d="'+x[0]+'" style="min-height:72px;font-size:20px'+(x[0]===db?";outline:4px solid var(--fg);outline-offset:-4px":"")+'">'+e(x[1])+"<small>"+e(x[2])+"</small></button>"}).join("")+"</div>";
-  }else{
-    c=A.cells[p[1]+"|"+p[2]];h=answer(c.opts[p[3]]);
-  }
-  m.innerHTML=h;
-  m.style.justifyContent=(k==="o"&&p.length>3)?"flex-start":"flex-end";
-  back.disabled=!k;scrollTo(0,k==="o"&&p.length>3?0:document.body.scrollHeight);
-}
+var SC=[["episodes","ΚΑΒΓΑΣ","ΑΝΘΡΩΠΟΙ"],["shops","ΜΑΓΑΖΙ","ΚΥΕ / ΕΜΠΟΡΙΟ"],["animals","ΖΩΟ","ΟΠΟΙΟΔΗΠΟΤΕ"],["dv","ΣΠΙΤΙ","ΕΝΔΟΟΙΚΟΓΕΝΕΙΑΚΗ"],["noise","ΔΡΟΜΟΣ","ΗΣΥΧΙΑ / ΘΟΡΥΒΟΣ"],["planning","ΕΡΓΟΤΑΞΙΟ","ΑΥΘΑΙΡΕΤΟ"]];
 var m=document.getElementById("m"),back=document.getElementById("back");
-m.onclick=function(ev){
-  var b=ev.target.closest("button");if(!b)return;
-  if(b.dataset.d){path=["s",path[1],b.dataset.d];history.replaceState(path,"")}
-  else{var g=b.dataset.go.split("|");path=g[0]==="s"?["s",g[1],"piano"]:g;history.pushState(path,"")}
-  show()};
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function num(a){if(a==null)return"";if(typeof a!=="object")return a.toLocaleString("el-GR");if(a.kapnistis!=null)return num(a.kapnistis)+" (καπνίζων) / "+num(a.ypeythynos)+" (υπεύθυνος)";if(Array.isArray(a))return a.map(num).join(" / ");if(a.min!=null&&a.max!=null)return num(a.min)+"–"+num(a.max);return a.min!=null?"από "+num(a.min):a.max!=null?"έως "+num(a.max):""}
+function scenes(x){
+  var t=(x.case||x.offense)+" "+x.legal+" "+x.sourceId;
+  if(/4495/.test(t))return["planning"];
+  if(/3500/.test(t))return["dv"];
+  if(/ησυχ|ηχοστάθμ/i.test(t))return["noise","shops"];
+  if(/4830/.test(t))return["animals"];
+  if(/ΠΚ (312|330|333|169Α)/.test(t))return["episodes","dv"];
+  if(/ΠΚ /.test(t))return["episodes"];
+  return["shops"]}
+function line(k,v){return v?"<p><b>"+k+":</b> "+e(v)+"</p>":""}
+function row(x){
+  var fine=!!x.case,name=x.case||x.offense,ref="",i=name.indexOf(" — ");
+  if(!fine&&i>0){ref=name.slice(0,i);name=name.slice(i+3)}
+  var pen,d=x.deadline||{},u=x.imerisiesMonades;
+  if(fine)pen=x.amountEuro!=null?num(x.amountEuro)+" €":"Ποσό: δες λεπτομέρειες";
+  else pen=[x.filakisi,x.xrimatikiEuro!=null?"χρηματική "+num(x.xrimatikiEuro)+" €":"",u&&u.max?"έως "+u.max+" ημερήσιες μονάδες":""].filter(Boolean).join(" · ")||"Δεν αναγράφεται";
+  var body=fine?line("Ανά",x.per)+line("Μέτρο",x.adminMeasure)+line("Αντιρρήσεις",[x.remedy,d.n?d.n+" "+(d.eidos||"ημέρες")+(d.from?" από "+d.from:""):""].filter(Boolean).join(" — "))+line("Αρχή",x.authority)+line("Βάση",x.source||x.refs)
+    :line("Είδος",x.eidos)+line("Μέτρο",x.adminMeasure)+line("Σημείωση",x.note);
+  return '<details class="row"><summary><small>'+e(ref)+"</small>"+e(name)+"<strong>"+e(pen)+"</strong>"+(x.dioxi?"<em>Δίωξη: "+e(x.dioxi)+"</em>":"")+(x.status==="Π"?"":"<em> Με επιφύλαξη</em>")+"</summary>"+body+"</details>"}
+function show(){
+  var k=history.state,h;
+  if(!k){h='<div class="grid">'+SC.map(function(s){return'<button data-s="'+s[0]+'">'+s[1]+"<small>"+s[2]+"</small></button>"}).join("")+'</div><a href="index.html">Όλες οι κάρτες</a>'}
+  else{
+    var s=SC.filter(function(a){return a[0]===k})[0];
+    function sec(t,list){var r=(list||[]).filter(function(x){return scenes(x).indexOf(k)>-1});return r.length?"<h2>"+t+" ("+r.length+")</h2>"+r.map(row).join(""):""}
+    h="<h1>"+s[1]+"</h1><input id=q type=search placeholder='Φίλτρο: λέξη ή άρθρο'>"+sec("Ποινές",window.MNIM_POINES)+sec("Διοικητικά πρόστιμα",window.MNIM_FINES)}
+  m.innerHTML=h;m.style.justifyContent=k?"flex-start":"flex-end";back.disabled=!k;scrollTo(0,0)}
+function n(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+m.oninput=function(ev){var q=n(ev.target.value);[].forEach.call(m.querySelectorAll(".row"),function(r){r.hidden=n(r.textContent).indexOf(q)<0})};
+m.onclick=function(ev){var b=ev.target.closest("[data-s]");if(b){history.pushState(b.dataset.s,"");show()}};
 back.onclick=function(){history.back()};
-onpopstate=function(ev){path=ev.state||[];show()};
-show();
+onpopstate=show;show();
 </script>
 </body>
 </html>
