@@ -36,7 +36,21 @@
     "#pedView details.pf-row p{padding:4px 0 12px;font-size:1rem;line-height:1.5;white-space:pre-line}",
     "#pedView details.pf-row p b{color:var(--mute);font-size:.78rem;letter-spacing:.06em}",
     "#pedView .pf-all{font:inherit;font-weight:800;color:var(--cyan);background:var(--overlay);border:1px solid var(--line2);border-radius:12px;min-height:56px;padding:12px;cursor:pointer;width:100%}",
-    "#pedView .pf-empty{color:var(--mute);padding:18px;text-align:center}"
+    "#pedView .pf-empty{color:var(--mute);padding:18px;text-align:center}",
+    "#pedView .pf-home{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;min-height:calc(100dvh - 150px);padding:8px 2px}",
+    "#pedView .pf-hometitle{font-size:1.05rem;font-weight:800;letter-spacing:.04em;color:var(--ink);margin:0 0 2px}",
+    "#pedView .pf-homesub{font-size:.82rem;color:var(--mute);margin:0 0 14px;line-height:1.5}",
+    "#pedView .pf-scenegrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;grid-auto-rows:1fr}",
+    "#pedView .pf-scene{position:relative;overflow:hidden;border:0;border-radius:14px;min-height:132px;padding:16px 15px;font:inherit;font-weight:800;font-size:1.6rem;line-height:1.12;text-align:left;color:#fff;cursor:pointer;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 72%,#000));box-shadow:0 8px 22px rgba(0,0,0,.32)}",
+    "#pedView .pf-scene::after{content:'';position:absolute;inset:0;background:radial-gradient(120px 80px at 85% 12%,rgba(255,255,255,.22),transparent 70%);pointer-events:none}",
+    "#pedView .pf-scene small{display:block;font-size:.82rem;font-weight:600;color:rgba(255,255,255,.82);margin-top:8px;letter-spacing:.03em}",
+    "#pedView .pf-scene .pf-cnt{position:absolute;top:12px;right:13px;font-size:.74rem;font-weight:800;background:rgba(0,0,0,.28);border-radius:999px;padding:3px 9px;letter-spacing:.04em}",
+    "#pedView .pf-scene:active{transform:scale(.97);filter:brightness(.95)}",
+    "#pedView .pf-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}",
+    "#pedView .pf-quick button{flex:1 1 auto;min-height:52px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.82rem;cursor:pointer;padding:10px 12px}",
+    "#pedView .pf-quick button:active{transform:scale(.98);border-color:var(--cyan);color:var(--cyan)}",
+    "@media(max-width:360px){#pedView .pf-scene{font-size:1.4rem;min-height:118px}}",
+    "@media(prefers-reduced-motion:reduce){#pedView .pf-scene{transition:none}}"
   ].join("");
   function inject(){ if(document.getElementById("mn-pedio-css"))return; var s=document.createElement("style"); s.id="mn-pedio-css"; s.textContent=CSS; document.head.appendChild(s); }
 
@@ -80,7 +94,35 @@ function certTag(x){
 }
 function pfRender(){
   var k=history.state,h;
-  if(!k){h='<div class="grid">'+SC.map(function(s){return'<button style="--c:'+COL[s[0]]+'" data-s="'+s[0]+'">'+s[1]+"<small>"+s[2]+"</small></button>"}).join("")+'</div><button class="pf-all" id="pedAll">Όλες οι κάρτες</button>'}
+  if(!k){
+      var counts={};
+      SC.forEach(function(s){counts[s[0]]=0});
+      (window.MNIM_FINES||[]).concat(window.MNIM_POINES||[]).forEach(function(x){ scenes(x).forEach(function(sc){ if(counts[sc]!=null) counts[sc]++; }); });
+      var W=window.__MN_TRAP_COUNT||{};
+      var trapTotal=0; (window.MNIM_FINES||[]).concat(window.MNIM_POINES||[]).forEach(function(x){ String(x.legal||"").split(/[\s,]+/).forEach(function(i){ if(W[i]) trapTotal++; }); });
+      h='<div class="pf-home">'+
+        '<p class="pf-hometitle">Τι έχεις μπροστά σου;</p>'+
+        '<p class="pf-homesub">Διάλεξε σκηνή. Όλα ανοίγουν εδώ — ποσά, ποινές, μέτρα, αντιρρήσεις. Χωρίς μετάβαση σε άλλη οθόνη.</p>'+
+        '<div class="pf-scenegrid">'+SC.map(function(s){
+          return '<button class="pf-scene" style="--c:'+COL[s[0]]+'" data-s="'+s[0]+'"><span class="pf-cnt">'+(counts[s[0]]||0)+'</span>'+s[1]+'<small>'+s[2]+'</small></button>';
+        }).join("")+'</div>'+
+        '<div class="pf-quick">'+
+          '<button id="pedAll">Όλες οι κάρτες</button>'+
+          (trapTotal?'<button data-s="traps">Σημεία προσοχής · '+trapTotal+' [!]</button>':'')+
+        '</div>'+
+      '</div>';
+    }
+  else if(k==="__traps"){
+      var W=window.__MN_TRAP_COUNT||{};
+      var rows=[];
+      (window.MNIM_FINES||[]).concat(window.MNIM_POINES||[]).forEach(function(x){
+        var ids=String(x.legal||"").split(/[\s,]+/);
+        ids.forEach(function(i){ if(W[i]){ rows.push(x); } });
+      });
+      /* μοναδικές εγγραφές */
+      var seen={},uniq=[]; rows.forEach(function(x){ var key=x.id||(x.case||x.offense); if(!seen[key]){seen[key]=1;uniq.push(x);} });
+      h='<h1 class="pf-h" style="--c:#b00012">ΣΗΜΕΙΑ ΠΡΟΣΟΧΗΣ</h1><p class="pf-homesub" style="margin-bottom:10px">Διατάξεις με παγίδα, νέα τροποποίηση ή αμφιβολία. Ανοίγουν επιτόπου.</p><div style="--c:#b00012">'+uniq.map(row).join("")+'</div>';
+    }
   else{
     var p=k.split("|"),id=p[0],s=SC.filter(function(a){return a[0]===id})[0],subs=SUB[id];
     var mine=function(list){return(list||[]).filter(function(x){return scenes(x).indexOf(id)>-1})};
@@ -110,7 +152,13 @@ pfRender();
   /* Το pfRender διαβάζει history.state· το προσομοιώνουμε με getter. */
   try { Object.defineProperty(window.history, "state", { configurable:true, get:function(){ return current(); } }); } catch(e){}
 
-  m.onclick = function(ev){ var b=ev.target.closest("[data-s]"); if(b){ push(b.dataset.s); } };
+  m.onclick = function(ev){
+    var b=ev.target.closest("[data-s]");
+    if(b){
+      if(b.dataset.s==="traps"){ push("__traps"); return; }
+      push(b.dataset.s);
+    }
+  };
   var backEl = document.getElementById("pedBack");
   if(backEl) backEl.onclick = function(){ if(!pop()) close(); };
   var allEl = document.getElementById("pedAll");
