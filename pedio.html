@@ -34,6 +34,15 @@ input{font:inherit;width:100%;min-height:52px;padding:0 14px;border-radius:10px;
 .row small{display:block;font-size:13px;color:var(--mute)}
 .row strong{display:block;font-size:22px;line-height:1.25}
 .row em{font-style:normal;font-weight:700;font-size:14px}
+.grid{grid-auto-rows:1fr}
+.grid button{color:#fff;background:var(--c);min-height:128px;font-size:27px;text-align:center}
+.grid small{color:#fff;font-size:15px}
+.subs{display:flex;flex-direction:column;gap:10px}
+.subs button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:76px;font-size:22px;border-left:14px solid var(--c)}
+h1{background:var(--c);color:#fff;padding:14px;border-radius:10px;font-size:24px}
+.row{border-radius:0;background:none;border-bottom:2px solid var(--tile);border-left:8px solid var(--c);padding:0 0 0 12px}
+.row>summary{font-size:19px}
+.row strong{font-size:26px}
 </style>
 </head>
 <body>
@@ -46,6 +55,11 @@ input{font:inherit;width:100%;min-height:52px;padding:0 14px;border-radius:10px;
 <script src="data/penalties.js"></script>
 <script>
 var SC=[["episodes","ΚΑΒΓΑΣ","ΑΝΘΡΩΠΟΙ"],["shops","ΜΑΓΑΖΙ","ΚΥΕ / ΕΜΠΟΡΙΟ"],["animals","ΖΩΟ","ΟΠΟΙΟΔΗΠΟΤΕ"],["dv","ΣΠΙΤΙ","ΕΝΔΟΟΙΚΟΓΕΝΕΙΑΚΗ"],["noise","ΔΡΟΜΟΣ","ΗΣΥΧΙΑ / ΘΟΡΥΒΟΣ"],["planning","ΕΡΓΟΤΑΞΙΟ","ΑΥΘΑΙΡΕΤΟ"]];
+var COL={episodes:"#a3123a",shops:"#6b2fa0",animals:"#8a4b00",dv:"#0847a6",noise:"#00665c",planning:"#4a5563"};
+var SUB={episodes:[["Σωματική βλάβη",/ΠΚ 3(0[89]|1[0-4])/],["Κατά αστυνομικού / υπαλλήλου",/ΠΚ 16[78]/],["Απειλή και εξύβριση",/ΠΚ (333|36)/],["Λοιπά",/./]],
+shops:[["Κάπνισμα",/Κάπνισμα/],["Υπαίθριο, λαϊκή, καντίνα",/παίθρι|αϊκ|ΑΝΤΙΝΑ|πλανόδι/i],["Μουσική, πνευματικά",/2121|φωνογραφ|Οπτικοακ|Υλικοί|Η\/Υ/],["Ησυχία",/ησυχ|ηχοστάθμ/i],["Άδειες και λειτουργία",/./]],
+animals:[["Κακοποίηση, εγκατάλειψη",/Κακοπ|Εγκατάλ|βασαν|Φόνος|ΚΛΟΠΗ|ακρωτηρ|μικροτσίπ/i],["Σήμανση, έγγραφα, στείρωση",/σήμανσ|διαβατ|στείρωσ|βιβλιαρ|chip/i],["Περίπατος, διαμέρισμα",/περίπατ|περιττ|διαμέρ|απορρίμ|κλουβί$/i],["Μεταφορά",/Μεταφορά|Μετακίνηση/],["Εμπορία, εκθέσεις, θεάματα",/μπορί|κθεσ|θεάμ|τσίρκο|PET|κδήλωσ|α\.23/i],["Λοιπά",/./]],
+dv:[["Βία και απειλή",/σωματική|απειλή|Απειλή|ΠΚ 3(0|1)/],["Παραβίαση μέτρων",/169Α|18§4/],["Λοιπά",/./]]};
 var m=document.getElementById("m"),back=document.getElementById("back");
 function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function num(a){if(a==null)return"";if(typeof a!=="object")return a.toLocaleString("el-GR");if(a.kapnistis!=null)return num(a.kapnistis)+" (καπνίζων) / "+num(a.ypeythynos)+" (υπεύθυνος)";if(Array.isArray(a))return a.map(num).join(" / ");if(a.min!=null&&a.max!=null)return num(a.min)+"–"+num(a.max);return a.min!=null?"από "+num(a.min):a.max!=null?"έως "+num(a.max):""}
@@ -70,12 +84,20 @@ function row(x){
   return '<details class="row"><summary><small>'+e(ref)+"</small>"+e(name)+"<strong>"+e(pen)+"</strong>"+(x.dioxi?"<em>Δίωξη: "+e(x.dioxi)+"</em>":"")+(x.status==="Π"?"":"<em> Με επιφύλαξη</em>")+"</summary>"+body+"</details>"}
 function show(){
   var k=history.state,h;
-  if(!k){h='<div class="grid">'+SC.map(function(s){return'<button data-s="'+s[0]+'">'+s[1]+"<small>"+s[2]+"</small></button>"}).join("")+'</div><a href="index.html">Όλες οι κάρτες</a>'}
+  if(!k){h='<div class="grid">'+SC.map(function(s){return'<button style="--c:'+COL[s[0]]+'" data-s="'+s[0]+'">'+s[1]+"<small>"+s[2]+"</small></button>"}).join("")+'</div><a href="index.html">Όλες οι κάρτες</a>'}
   else{
-    var s=SC.filter(function(a){return a[0]===k})[0];
-    function sec(t,list){var r=(list||[]).filter(function(x){return scenes(x).indexOf(k)>-1});return r.length?"<h2>"+t+" ("+r.length+")</h2>"+r.map(row).join(""):""}
-    h="<h1>"+s[1]+"</h1><input id=q type=search placeholder='Φίλτρο: λέξη ή άρθρο'>"+sec("Ποινές",window.MNIM_POINES)+sec("Διοικητικά πρόστιμα",window.MNIM_FINES)}
-  m.innerHTML=h;m.style.justifyContent=k?"flex-start":"flex-end";back.disabled=!k;scrollTo(0,0)}
+    var p=k.split("|"),id=p[0],s=SC.filter(function(a){return a[0]===id})[0],subs=SUB[id];
+    var mine=function(list){return(list||[]).filter(function(x){return scenes(x).indexOf(id)>-1})};
+    var sub=function(x){var t=(x.case||x.offense)+" "+x.sourceId;for(var i=0;i<subs.length;i++)if(subs[i][1].test(t))return i};
+    var pick=function(list){var r=mine(list);return subs&&p[1]!=null&&p[1]!=="all"?r.filter(function(x){return sub(x)==p[1]}):r};
+    var head='<h1 style="--c:'+COL[id]+'">'+s[1]+(subs&&p[1]>=0?" · "+subs[p[1]][0]:"")+"</h1>";
+    if(subs&&p[1]==null){
+      var all=mine(window.MNIM_POINES).concat(mine(window.MNIM_FINES));
+      h=head+'<div class="subs" style="--c:'+COL[id]+'">'+subs.map(function(u,i){var c=all.filter(function(x){return sub(x)===i}).length;return c?'<button data-s="'+id+"|"+i+'"><span>'+u[0]+"</span><span>"+c+"</span></button>":""}).join("")+'<button data-s="'+id+'|all"><span>Όλα και αναζήτηση</span><span>'+all.length+"</span></button></div>";
+    }else{
+      var sec=function(t,list){var r=pick(list);return r.length?"<h2>"+t+" ("+r.length+")</h2>"+'<div style="--c:'+COL[id]+'">'+r.map(row).join("")+"</div>":""};
+      h=head+"<input id=q type=search placeholder='Φίλτρο: λέξη ή άρθρο'>"+sec("Ποινές",window.MNIM_POINES)+sec("Διοικητικά πρόστιμα",window.MNIM_FINES)}}
+  m.innerHTML=h;m.style.justifyContent=!k||m.querySelector(".subs")?"flex-end":"flex-start";back.disabled=!k;scrollTo(0,0)}
 function n(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 m.oninput=function(ev){var q=n(ev.target.value);[].forEach.call(m.querySelectorAll(".row"),function(r){r.hidden=n(r.textContent).indexOf(q)<0})};
 m.onclick=function(ev){var b=ev.target.closest("[data-s]");if(b){history.pushState(b.dataset.s,"");show()}};
