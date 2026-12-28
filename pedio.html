@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Μνημόνιο – Πεδίο</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#000;--tile:#e9edf2;--mute:#46515e;--yes:#0a6b2d;--no:#b00012;--dep:#ffc400;--must:#0847a6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--fg:#fff;--tile:#1c232c;--mute:#b4bfcc}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:18px/1.4 system-ui,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 0}
+main{min-height:calc(100dvh - 76px);display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:12px 12px 88px}
+h1{font-size:22px;line-height:1.2}
+button,.nav a{font:inherit;font-weight:700;color:var(--fg);background:var(--tile);border:0;border-radius:10px;min-height:64px;padding:12px 14px;text-align:left;text-decoration:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{min-height:112px;font-size:24px}
+.grid small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.v{padding:16px;border-radius:10px;font-size:40px;font-weight:900;line-height:1.05;color:#fff;background:var(--mute);overflow-wrap:anywhere}
+.ΝΑΙ{background:var(--yes)}.ΟΧΙ{background:var(--no)}.ΥΠΟΧΡΕΩΤΙΚΑ{background:var(--must)}.ΕΞΑΡΤΑΤΑΙ{background:var(--dep);color:#000}
+.line{font-size:21px;font-weight:600;white-space:pre-line}
+main a{color:var(--fg)}
+.box{border-left:8px solid var(--dep);padding:4px 0 4px 12px;white-space:pre-line}
+.box.r{border-color:var(--no)}
+.box b{display:block}
+details{background:var(--tile);border-radius:10px;padding:0 14px}
+summary{min-height:56px;display:flex;align-items:center;font-weight:700}
+details p{padding-bottom:14px;white-space:pre-line}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:var(--bg);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.nav>*{flex:1;text-align:center!important;min-height:60px;display:flex;align-items:center;justify-content:center}
+.nav a{background:var(--must);color:#fff}.nav a.r{background:var(--no)}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<nav class="nav">
+<button id="back">Πίσω</button>
+<a href="tel:2310029460">ΑΥ</a><a class="r" href="tel:166">166</a><a class="r" href="tel:100">100</a>
+</nav>
+<script src="data/core.js"></script>
+<script src="data/legal.js"></script>
+<script src="data/answers.js"></script>
+<script>
+var A=window.MNIM_ANSWERS,L={},path=[];
+(window.MNIM_LEGAL||[]).forEach(function(l){L[l.id]=l});
+function e(s){return String(s||"").replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function btn(go,html){return '<button data-go="'+e(go)+'">'+html+'</button>'}
+function box(t,x,r){return x?'<div class="box'+(r?" r":"")+'"><b>'+t+'</b>'+e(x)+'</div>':""}
+function more(t,x){return x?'<details><summary>'+t+'</summary><p>'+e(x)+'</p></details>':""}
+function open_(ids){return(ids||[]).map(function(id){
+  var o=(window.MNIM_OPEN||[]).filter(function(x){return x.id===id})[0];
+  var t=o?o.case+"\n"+(o.fieldRule||o.why||""):id==="A0.2"?"ΠΚ 2 (επιεικέστερος νόμος): δεν έχει διαβαστεί. Κατέγραψε τον ακριβή χρόνο πράξης και ενημέρωσε εισαγγελέα.":id==="A0.3"?"Η έγκληση είναι αναγκαία, όχι ικανή (ΚΠΔ 242, 275, 278). Ενημέρωση ΑΥ / εισαγγελέα πριν τη σύλληψη.":id;
+  return box("Εκκρεμές σκέλος",t,1)}).join("")}
+function ok(l){return l&&l.status==="verified"&&l.verbatim&&l.verified}
+function law(ids){
+  if(!(ids||[]).length)return box("Χωρίς επαληθευμένη διάταξη","Ακολούθησε τις οδηγίες της Υπηρεσίας.",1);
+  return ids.map(function(id){var l=L[id];if(!l)return box("Λείπει η διάταξη",id,1);
+    return more(e(l.art)+(ok(l)?"":" (μη επαληθευμένο)"),l.verbatim||l.plain)}).join("")}
+function answer(o){
+  var ids=o.legal||[],lv=o.lvl||(ids.length&&ids.every(function(i){return ok(L[i])})&&!(o.open||[]).length?"ok":"part");
+  return '<div class="v '+e(o.v)+'">'+e(o.v)+'</div>'
+   +(lv==="ok"?"":box(lv==="part"?"Με επιφύλαξη":"Μη επαληθευμένο","Έλεγξε τη βάση πριν ενεργήσεις.",1))
+   +'<p class="line">'+e(o.line)+'</p>'+box("Προσοχή",o.disc)+open_(o.open)
+   +more("Όριο",o.limit)+more("Ειδοποίησε",o.notify)+law(ids)}
+function show(){
+  var p=path,h="",k=p[0],c;
+  if(!k){
+    h=btn("traps","Νομίζω ότι… (συχνές παγίδες)")+(A.dich||[]).map(function(d,i){return btn("dich|"+i,e(d.t))}).join("")
+     +'<a href="index.html">Όλες οι κάρτες και αναζήτηση</a><h1>Τι έχεις μπροστά σου;</h1><div class="grid">'
+     +A.scenes.map(function(s){return btn("s|"+s[0],e(s[1])+"<small>"+e(s[2])+"</small>")}).join("")+"</div>";
+  }else if(k==="traps"){
+    h=(A.traps||[]).map(function(t){return '<details><summary>'+e(t.q)+'</summary><p><b>ΟΧΙ.</b> '+e(t.x)+'</p>'+open_(t.open)+law(t.legal)+'</details>'}).join("");
+  }else if(k==="dich"){
+    var d=A.dich[p[1]];
+    h="<h1>"+e(d.t)+"</h1>"+[d.a,d.b].map(function(x){return box("Αν "+e(x.when),x.then)}).join("")+open_(d.open)+law(d.legal);
+  }else if(p.length<4){
+    var sc=p[1],db=p[2]||"piano";c=A.cells[sc+"|"+db];
+    h=(c?"<h1>"+e(c.q)+"</h1>"+c.opts.map(function(o,i){return btn("o|"+sc+"|"+db+"|"+i,e(o.label))}).join("")
+        :box("Χωρίς επαληθευμένο περιεχόμενο","Καταγραφή, ενημέρωση ΑΥ / εισαγγελέα, αναμονή οδηγιών. Δεν αναστέλλεται υποχρεωτική ενέργεια.",1))
+     +'<div class="grid">'+A.doubts.map(function(x){return '<button data-d="'+x[0]+'" style="min-height:72px;font-size:20px'+(x[0]===db?";outline:4px solid var(--fg);outline-offset:-4px":"")+'">'+e(x[1])+"<small>"+e(x[2])+"</small></button>"}).join("")+"</div>";
+  }else{
+    c=A.cells[p[1]+"|"+p[2]];h=answer(c.opts[p[3]]);
+  }
+  m.innerHTML=h;
+  m.style.justifyContent=(k==="o"&&p.length>3)?"flex-start":"flex-end";
+  back.disabled=!k;scrollTo(0,k==="o"&&p.length>3?0:document.body.scrollHeight);
+}
+var m=document.getElementById("m"),back=document.getElementById("back");
+m.onclick=function(ev){
+  var b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.d){path=["s",path[1],b.dataset.d];history.replaceState(path,"")}
+  else{var g=b.dataset.go.split("|");path=g[0]==="s"?["s",g[1],"piano"]:g;history.pushState(path,"")}
+  show()};
+back.onclick=function(){history.back()};
+onpopstate=function(ev){path=ev.state||[];show()};
+show();
+</script>
+</body>
+</html>
