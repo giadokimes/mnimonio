@@ -144,6 +144,7 @@
       if(l.status!=="verified"||!l.verbatim) add("doubt","Το «"+(l.art||lid)+"» δεν έχει αυτούσιο/πλήρη επαλήθευση. Μην ανακοινώσεις ποσό ή προθεσμία από αυτό.",lid);
     });
     if(!out.length&&c.key&&c.key.text) add(c.key.type==="dont"?"dark":"doubt",c.key.text,null);
+    out=out.filter(function(x){return x.type!=="new"});
     out.sort(function(a,b){ return RANK[a.type]-RANK[b.type]; });
     return out.slice(0,2);
   }
@@ -217,7 +218,8 @@
     "padding:7px 10px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;min-height:36px}",
     ".mnl button:active{transform:scale(.97)}",
     ".mnm{font-size:.7rem;color:var(--mute);margin-top:4px}",
-    ".mx-desc{font-size:.9rem;line-height:1.5;color:var(--dim);margin-bottom:12px}",
+    ".mx-ref{display:inline-block;font-size:.72rem;font-weight:800;color:var(--mute);margin-right:4px}",
+    ".mx-desc{font-size:.92rem;line-height:1.5;color:var(--dim);margin-bottom:12px}",
     ".mx-watch{margin-bottom:12px}",
     ".mx-wi{padding:8px 11px;margin-bottom:6px;border-radius:9px;background:rgba(245,165,36,.08);border-left:3px solid var(--amber);font-size:.88rem;line-height:1.45}",
     ".mx-wt{display:inline-block;font-size:.58rem;font-weight:800;letter-spacing:.1em;border-radius:999px;padding:2px 7px;border:1px solid;margin-right:6px;vertical-align:.05em}",
@@ -264,8 +266,9 @@
     var h="";
     var f=linked("MNIM_FINES",c)[0], p=linked("MNIM_POINES",c)[0];
     var plain=(c.legal||[]).map(function(id){return LM[id];}).filter(function(l){return l&&l.plain;});
-    var desc=c.teaser||(plain[0]&&plain[0].plain)||"";
-    if(desc) h+='<div class="mx-desc">'+esc(desc)+'</div>';
+    var ref=(c.legal||[]).map(function(id){return LM[id]?LM[id].art:null;}).filter(Boolean).slice(0,3).join(", ");
+    var desc=c.teaser||"";
+    if(ref||desc) h+='<div class="mx-desc">'+(ref?'<span class="mx-ref">'+esc(ref)+'</span> ':'')+esc(desc)+'</div>';
     var w=watch(c);
     if(w.length){ h+='<div class="mx-watch">'; w.forEach(function(pt){ h+='<div class="mx-wi"><span class="mx-wt '+pt.type+'">'+LABEL[pt.type]+'</span>'+esc(pt.text)+'</div>'; }); h+='</div>'; }
     var acts=[];
