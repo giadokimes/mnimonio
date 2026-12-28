@@ -216,7 +216,42 @@
     ".mnl button{background:var(--overlay);border:1px solid var(--line2);color:var(--cyan);border-radius:8px;",
     "padding:7px 10px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;min-height:36px}",
     ".mnl button:active{transform:scale(.97)}",
-    ".mnm{font-size:.7rem;color:var(--mute);margin-top:4px}"
+    ".mnm{font-size:.7rem;color:var(--mute);margin-top:4px}",
+    ".mx-desc{font-size:.9rem;line-height:1.5;color:var(--dim);margin-bottom:12px}",
+    ".mx-watch{margin-bottom:12px}",
+    ".mx-wi{padding:8px 11px;margin-bottom:6px;border-radius:9px;background:rgba(245,165,36,.08);border-left:3px solid var(--amber);font-size:.88rem;line-height:1.45}",
+    ".mx-wt{display:inline-block;font-size:.58rem;font-weight:800;letter-spacing:.1em;border-radius:999px;padding:2px 7px;border:1px solid;margin-right:6px;vertical-align:.05em}",
+    ".mx-wt.dark{color:var(--red);border-color:var(--red)} .mx-wt.new{color:var(--cyan);border-color:var(--cyan)} .mx-wt.doubt{color:var(--violet);border-color:var(--violet)} .mx-wt.pair{color:var(--amber);border-color:var(--amber)}",
+    ".mx-act{margin-bottom:12px}",
+    ".mx-ai{display:flex;gap:10px;align-items:baseline;padding:10px 12px;margin-bottom:6px;border-radius:10px;border:1px solid var(--line2);background:var(--surface)}",
+    ".mx-ai b{flex:0 0 auto;min-width:72px;font-size:.62rem;letter-spacing:.1em;color:var(--mute)}",
+    ".mx-ai span{font-size:.94rem;line-height:1.4;font-weight:600}",
+    ".mx-ai.do{border-left:4px solid var(--green)} .mx-ai.do b{color:var(--green)}",
+    ".mx-ai.dont{border-left:4px solid var(--red)} .mx-ai.dont b{color:var(--red)}",
+    ".mx-ai.fine{border-left:4px solid var(--amber)} .mx-ai.fine b{color:var(--amber)} .mx-ai.fine span{font-weight:800;color:var(--amber)}",
+    ".mx-ai.pen{border-left:4px solid var(--cyan)} .mx-ai.pen b{color:var(--cyan)} .mx-ai.pen span{font-weight:800;color:var(--cyan)}",
+    ".mx-ai.measure{border-left:4px solid var(--violet)} .mx-ai.measure b{color:var(--violet)}",
+    ".mx-rep{margin-bottom:12px;padding:10px 12px;border-radius:10px;background:rgba(47,111,237,.07);border:1px solid rgba(47,111,237,.25)}",
+    ".mx-rep b{display:block;font-size:.62rem;letter-spacing:.12em;color:var(--blue);margin-bottom:6px}",
+    ".mx-rep ul{margin:0;padding-left:18px} .mx-rep li{font-size:.86rem;line-height:1.45;margin-bottom:3px;color:var(--dim)}",
+    ".mx-arts{margin-bottom:10px}",
+    ".mx-art{border:1px solid var(--line);border-radius:10px;margin-bottom:6px;overflow:hidden}",
+    ".mx-art summary{padding:10px 12px;font-size:.84rem;font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap}",
+    ".mx-art summary::-webkit-details-marker{display:none}",
+    ".mx-art summary::before{content:'>';color:var(--mute);font-size:.75rem;font-weight:800;transition:transform .15s;display:inline-block}",
+    ".mx-art[open] summary::before{transform:rotate(90deg)}",
+    ".mx-ok{font-size:.56rem;font-weight:800;letter-spacing:.08em;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:1px 6px;margin-left:auto}",
+    ".mx-br{font-size:.56rem;font-weight:800;letter-spacing:.08em;color:var(--cyan);border:1px solid var(--cyan);border-radius:999px;padding:1px 6px;margin-left:auto}",
+    ".mx-pend{font-size:.56rem;font-weight:800;letter-spacing:.08em;color:var(--violet);border:1px solid var(--violet);border-radius:999px;padding:1px 6px;margin-left:auto}",
+    ".mx-abody{padding:0 12px 12px}",
+    ".mx-plain{font-size:.86rem;line-height:1.5;color:var(--dim);margin:0 0 8px}",
+    ".mx-verb{font-size:.82rem;line-height:1.55;white-space:pre-wrap;word-break:break-word;background:var(--paper,#f3e8d6);color:#1b1710;padding:10px 12px;border-radius:8px;border-left:3px solid var(--amber);margin:0 0 8px;font-family:Georgia,'Noto Serif',serif}",
+    ".mx-noverb{font-size:.82rem;color:var(--violet);margin:0 0 8px}",
+    ".mx-src{font-size:.72rem;color:var(--mute);margin:0 0 6px}",
+    ".mx-link{display:inline-block;font-size:.78rem;font-weight:700;color:var(--cyan);text-decoration:none;border:1px solid var(--line2);border-radius:8px;padding:5px 10px}",
+    ".mx-link:active{transform:scale(.97)}",
+    ".mx-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}",
+    ".mx-chip{font-size:.66rem;font-weight:700;letter-spacing:.03em;color:var(--cyan);border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.1);border-radius:999px;padding:2px 8px}"
   ].join("");
 
   function inject(){
@@ -227,25 +262,35 @@
 
   function expandHTML(c){
     var h="";
-    if(c.key&&c.key.text){
-      h+='<div class="mnk '+(c.key.type==="dont"?"dont":"")+'"><b>'+(c.key.type==="dont"?"ΜΗΝ":"ΤΟ ΚΡΙΣΙΜΟ")+'</b><p>'+esc(c.key.text)+'</p></div>';
-    }
-    watch(c).forEach(function(p){
-      h+='<div class="mnw"><span class="t '+p.type+'">'+LABEL[p.type]+'</span><p>'+esc(p.text)+'</p></div>';
-    });
-    var pl=(c.legal||[]).map(function(id){return LM[id];}).filter(function(l){return l&&l.plain;}).slice(0,2);
-    pl.forEach(function(l){ h+='<div class="mnp"><em>'+esc(l.art)+'</em>'+esc(l.plain)+'</div>'; });
-    var f=linked("MNIM_FINES",c)[0];
-    if(f){
-      var d=dl(f.deadline);
-      h+='<div class="mnp"><em>ΤΙ ΛΕΩ</em>'+(f.remedy?esc(f.remedy):"Ένδικο: δεν έχει επαληθευτεί")+
-         ' · '+(d?esc(d):"Προθεσμία: δεν δίνεται νούμερο")+'</div>';
-    }
-    var lb="";
-    (c.legal||[]).forEach(function(id){ if(LM[id]) lb+='<button data-art="'+esc(id)+'">'+esc(LM[id].art)+'</button>'; });
-    lb+='<button data-card="'+esc(c.id)+'">Πλήρης κάρτα</button>';
-    h+='<div class="mnl">'+lb+'</div>';
-    h+='<div class="mnm">Επαλήθευση: '+(c.verified?esc(c.verified):"ΜΗ ΕΠΑΛΗΘΕΥΜΕΝΟ")+'</div>';
+    var f=linked("MNIM_FINES",c)[0], p=linked("MNIM_POINES",c)[0];
+    var plain=(c.legal||[]).map(function(id){return LM[id];}).filter(function(l){return l&&l.plain;});
+    var desc=c.teaser||(plain[0]&&plain[0].plain)||"";
+    if(desc) h+='<div class="mx-desc">'+esc(desc)+'</div>';
+    var w=watch(c);
+    if(w.length){ h+='<div class="mx-watch">'; w.forEach(function(pt){ h+='<div class="mx-wi"><span class="mx-wt '+pt.type+'">'+LABEL[pt.type]+'</span>'+esc(pt.text)+'</div>'; }); h+='</div>'; }
+    var acts=[];
+    if(c.key&&c.key.text) acts.push({k:c.key.type==="dont"?"ΜΗΝ":"ΚΑΝΕ",t:c.key.text,cls:c.key.type==="dont"?"dont":"do"});
+    if(f){ var m=money(f.amountEuro),d=dl(f.deadline); acts.push({k:"ΠΡΟΣΤΙΜΟ",t:(m||"ποσό μη επαληθευμένο")+(f.per?" ανά "+f.per:"")+(d?" · αντιρρήσεις "+d:"")+(f.remedy?" · "+f.remedy:""),cls:"fine"}); if(f.adminMeasure) acts.push({k:"ΜΕΤΡΟ",t:f.adminMeasure,cls:"measure"}); }
+    if(p){ acts.push({k:"ΠΟΙΝΗ",t:(p.filakisi||"—")+(p.dioxi?" · δίωξη "+p.dioxi:""),cls:"pen"}); if(p.adminMeasure) acts.push({k:"ΜΕΤΡΟ",t:p.adminMeasure,cls:"measure"}); }
+    if(acts.length){ h+='<div class="mx-act">'; acts.forEach(function(a){ h+='<div class="mx-ai '+a.cls+'"><b>'+esc(a.k)+'</b><span>'+esc(a.t)+'</span></div>'; }); h+='</div>'; }
+    var rep=[];
+    if(c.regime&&c.regime.indexOf("egklisi")>-1) rep.push("έγκληση παθόντος (και προφορικά) στην έκθεση");
+    if(f||p) rep.push("ώρα/τόπος τέλεσης, στοιχεία εμπλεκομένων, μάρτυρες");
+    if(p&&/κάθειρξη|κακούργημα/i.test(p.filakisi||"")) rep.push("αναφορά εισαγγελέα — κακούργημα, όχι αυτόφωρο");
+    if(f&&f.adminMeasure&&/σφράγ/i.test(f.adminMeasure)) rep.push("αυθημερόν κοινοποίηση σφράγισης στον δήμο");
+    if(rep.length) h+='<div class="mx-rep"><b>ΣΤΗΝ ΑΝΑΦΟΡΑ</b><ul>'+rep.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div>';
+    var arts=(c.legal||[]).map(function(id){return LM[id];}).filter(Boolean);
+    if(arts.length){ h+='<div class="mx-arts">'; arts.forEach(function(l,idx){
+      var ok=l.status==="verified"&&l.verbatim&&l.verified;
+      var tag=ok?'<em class="mx-ok">ΑΥΤΟΥΣΙΟ</em>':(l.status==="bridge"?'<em class="mx-br">ΓΕΦΥΡΑ</em>':'<em class="mx-pend">ΕΚΚΡΕΜΕΙ</em>');
+      h+='<details class="mx-art"><summary>'+esc(l.art)+' — '+esc(l.title)+tag+'</summary><div class="mx-abody">';
+      if(l.plain) h+='<p class="mx-plain">'+esc(l.plain)+'</p>';
+      if(l.verbatim) h+='<pre class="mx-verb">'+esc(l.verbatim)+'</pre>';
+      else h+='<p class="mx-noverb">Δεν υπάρχει αυτούσιο κείμενο — η διάταξη δεν έχει διαβαστεί ολόκληρη.</p>';
+      h+='<p class="mx-src">Πηγή: '+esc(l.source||"—")+(l.verified?' · επαλήθευση '+esc(l.verified):'')+'</p>';
+      if(l.url) h+='<a class="mx-link" href="'+esc(l.url)+'" target="_blank" rel="noopener">Επίσημη πηγή</a>';
+      h+='</div></details>'; }); h+='</div>'; }
+    h+='<div class="mnm">Επαλήθευση κάρτας: '+(c.verified?esc(c.verified):"ΜΗ ΕΠΑΛΗΘΕΥΜΕΝΟ")+' · Δεδομένα: '+esc((window.MNIM_META||{}).dataVersion||"—")+'</div>';
     return h;
   }
 
@@ -272,9 +317,9 @@
     n.setAttribute("aria-label",c.title);
     n.innerHTML='<span class="sev" style="background:'+severity(c)+'"></span>'+
       '<div class="cnt"><div class="nm">'+esc(c.title)+regs+'</div>'+
-      (art?'<div class="art">'+esc(art)+'</div>':'')+
+      (art?'<div class="mx-chips">'+art.split(/\s*·\s*/).map(function(a){return '<span class="mx-chip">'+esc(a)+'</span>';}).join("")+'</div>':'')+
       (det?'<div class="det">'+det+'</div>':'')+
-      '<button class="tg" type="button">'+(n.classList.contains("open")?"▾ Κλείσε":"▸ Άνοιξε την ουσία")+'</button>'+
+      '<button class="tg" type="button">'+(n.classList.contains("open")?"Λιγότερα":"Λεπτομέρειες")+'</button>'+
       '<div class="exp">'+expandHTML(c)+'</div></div>'+
       '<button class="fav'+(on?" on":"")+'" type="button" aria-label="Καρφίτσωμα">'+(on?"★":"☆")+'</button>';
   }
@@ -343,7 +388,7 @@
       var op=card2.classList.contains("open");
       card2.setAttribute("aria-expanded",op?"true":"false");
       var b=card2.querySelector(".tg");
-      if(b) b.textContent=op?"▾ Κλείσε":"▸ Άνοιξε την ουσία";
+      if(b) b.textContent=op?"Λιγότερα":"Λεπτομέρειες";
       e.stopPropagation(); e.preventDefault();
     }
   },true);
@@ -357,7 +402,7 @@
     var op=t.classList.contains("open");
     t.setAttribute("aria-expanded",op?"true":"false");
     var b=t.querySelector(".tg");
-    if(b) b.textContent=op?"▾ Κλείσε":"▸ Άνοιξε την ουσία";
+    if(b) b.textContent=op?"Λιγότερα":"Λεπτομέρειες";
   });
 
   function boot(){
