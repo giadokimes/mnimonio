@@ -164,7 +164,8 @@
   }
   function shortArt(s){
     if(!s) return "";
-    return s.replace(/^.*?(άρθρο|\u03AC\u03C1\u03B8\u03C1\u03BF|art\.?)\s*/i,"").replace(/\s+/g," ").trim() || s;
+    var r=s.replace(/^.*?(?:άρθρο|\u03AC\u03C1\u03B8\u03C1\u03BF|\u03AC\.|α\.|art\.?)\s*/i,"").replace(/\s+/g," ").trim();
+    return r || s;
   }
   function artLine(c){
     var a=(c.legal||[]).map(function(id){ return LM[id]?shortArt(LM[id].art):null; }).filter(Boolean);
