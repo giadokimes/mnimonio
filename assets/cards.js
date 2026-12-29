@@ -162,8 +162,12 @@
     if(r.indexOf("prostimo")>-1) return "#eab308";
     return "#2d4270";
   }
+  function shortArt(s){
+    if(!s) return "";
+    return s.replace(/^.*?(άρθρο|\u03AC\u03C1\u03B8\u03C1\u03BF|art\.?)\s*/i,"").replace(/\s+/g," ").trim() || s;
+  }
   function artLine(c){
-    var a=(c.legal||[]).map(function(id){ return LM[id]?LM[id].art:null; }).filter(Boolean);
+    var a=(c.legal||[]).map(function(id){ return LM[id]?shortArt(LM[id].art):null; }).filter(Boolean);
     return a.slice(0,3).join(" · ");
   }
   function pins(){ try{ return JSON.parse(localStorage.getItem("mnim_pins")||"[]"); }catch(e){ return []; } }
@@ -266,7 +270,7 @@
     var h="";
     var f=linked("MNIM_FINES",c)[0], p=linked("MNIM_POINES",c)[0];
     var plain=(c.legal||[]).map(function(id){return LM[id];}).filter(function(l){return l&&l.plain;});
-    var ref=(c.legal||[]).map(function(id){return LM[id]?LM[id].art:null;}).filter(Boolean).slice(0,3).join(", ");
+    var ref=(c.legal||[]).map(function(id){return LM[id]?shortArt(LM[id].art):null;}).filter(Boolean).slice(0,3).join(", ");
     var desc=c.teaser||"";
     if(ref||desc) h+='<div class="mx-desc">'+(ref?'<span class="mx-ref">'+esc(ref)+'</span> ':'')+esc(desc)+'</div>';
     var w=watch(c);
