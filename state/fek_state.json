@@ -11664,6 +11664,38 @@
    "title_guess": "",
    "year": 2026
   },
+  "1/2026/224": {
+   "bytes": 1291583,
+   "chars": 2420,
+   "fetched_at": "2026-12-31T13:05:42Z",
+   "greek_ratio": 0.994,
+   "hits": [],
+   "issue": 1,
+   "note": "",
+   "num": 224,
+   "pages": 2,
+   "sha256": "05711806b30fe790c4e596f3dd16394f8b4659efc8e2d028d8840ce78cb8ab8e",
+   "source_used": "api.et.gr",
+   "text_ok": true,
+   "title_guess": "ΠΡΟΕΔΡΙΚΟ ΔΙΑΤΑΓΜΑ 86 (εικασία από κείμενο, ΜΗ επαληθευμένη)",
+   "year": 2026
+  },
+  "1/2026/225": {
+   "bytes": 1435791,
+   "chars": 12116,
+   "fetched_at": "2026-12-31T13:05:44Z",
+   "greek_ratio": 0.994,
+   "hits": [],
+   "issue": 1,
+   "note": "",
+   "num": 225,
+   "pages": 6,
+   "sha256": "b6d5d27f1d45e5fd702948c31d75271ee337d40f5b8a8195ef1675760b4ab24c",
+   "source_used": "api.et.gr",
+   "text_ok": true,
+   "title_guess": "",
+   "year": 2026
+  },
   "1/2026/23": {
    "bytes": 591890,
    "chars": 2707,
@@ -14558,7 +14590,7 @@
    "last_ok": 245
   },
   "1/2026": {
-   "last_ok": 223
+   "last_ok": 225
   }
  }
 }
